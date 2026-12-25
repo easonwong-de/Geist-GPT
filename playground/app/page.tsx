@@ -1,3 +1,4 @@
+import ClearButton from "./clear-button";
 import styles from "./page.module.css";
 
 const repository = "https://github.com/easonwong-de/Geist-GPT";
@@ -70,12 +71,15 @@ export default function Playground() {
             Yue
           </a>
         </span>
-        <button form="playground" type="reset">
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.1 7" />
-          </svg>
-          Reset
-        </button>
+        <div className={styles.actions}>
+          <ClearButton />
+          <button form="playground" type="reset">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3 4v6h6M3.3 10a9 9 0 1 1 1.1 7" />
+            </svg>
+            Reset
+          </button>
+        </div>
       </footer>
     </>
   );

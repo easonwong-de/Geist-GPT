@@ -23,8 +23,8 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
 
     path = tmp_path / 'GeistGPT-Regular.ttf'
     woff = path.with_suffix('.woff')
-    assert path.read_bytes() == (public / path.name).read_bytes()
-    assert not (public / woff.name).exists()
+    assert woff.read_bytes() == (public / woff.name).read_bytes()
+    assert not (public / path.name).exists()
     licence = (build.ROOT / 'source/OFL.txt').read_text()
     assert (tmp_path / 'OFL.txt').read_text() == (public / 'OFL.txt').read_text() == licence
     with TTFont(path) as desktop, TTFont(woff) as web:

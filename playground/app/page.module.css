@@ -6,7 +6,7 @@
 
 @font-face {
   font-family: "Geist GPT";
-  src: url("../public/GeistGPT-Regular.ttf") format("truetype");
+  src: url("../public/GeistGPT-Regular.woff") format("woff");
   font-display: swap;
 }
 
@@ -39,6 +39,7 @@
 }
 
 .header nav,
+.actions,
 .header a,
 .footer button {
   display: flex;
@@ -52,7 +53,8 @@
   letter-spacing: -0.04em;
 }
 
-.header nav {
+.header nav,
+.actions {
   gap: 24px;
 }
 
@@ -150,7 +152,8 @@
     font-size: 18px;
   }
 
-  .header nav {
+  .header nav,
+  .actions {
     gap: 8px;
   }
 

@@ -12,7 +12,7 @@ python -m pip install -r requirements.txt
 python build.py
 ```
 
-Find both fonts (TTF and WOFF), the licence and credits in `dist/`. The build also updates the TTF, licence and credits in `playground/public/`.
+Find both fonts (TTF and WOFF), the licence and credits in `dist/`. The build also updates the WOFF, licence and credits in `playground/public/`.
 
 ## Customise
 
