@@ -21,7 +21,6 @@ Edit [config.toml](config.toml) to choose training data, adjust how suggestions 
 | --- | --- | --- |
 | `[source]` | `files` | Additional UTF-8 text files, one sentence per line |
 | `[font]` | `opacity` | Completion opacity |
-| `[completion]` | `progressive` | Start at the first matching letter. Disable to wait for a complete context. |
 | `[completion]` | `min_context_words`, `max_context_words` | Context length for mining (1–8 words) |
 | `[completion]` | `min_frequency` | Minimum occurrences of a mined entry |
 | `[completion]` | `min_confidence` | Minimum share of times a mined word follows its context |

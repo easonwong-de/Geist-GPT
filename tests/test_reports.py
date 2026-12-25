@@ -8,7 +8,7 @@ import build
 
 def test_terminal_reports(tmp_path, monkeypatch, capsys):
     def split(path, *, files):
-        return [], ['All over the world.']
+        return [], ['You are absolutely right.']
 
     for module in (build, benchmark):
         monkeypatch.setattr(module, 'OUTPUT', tmp_path)

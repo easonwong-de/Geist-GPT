@@ -50,12 +50,11 @@ def main():
     except ValueError as error:
         parser.error(str(error))
     config = settings()
-    progressive = config['completion'].pop('progressive')
     train, _ = split(CACHE, **config['source'])
     preferred = phrases()
     rules = ranked(mine(train, **config['completion']), preferred)
     frequencies = completion_frequencies(train, rules)
-    data, _ = fit(base, rules, progressive=progressive, frequencies=frequencies,
+    data, _ = fit(base, rules, frequencies=frequencies,
                   **config['budget'], **config['font'])
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / f'{POSTSCRIPT_NAME}.ttf').write_bytes(data)

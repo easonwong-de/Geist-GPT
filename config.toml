@@ -5,7 +5,6 @@ opacity = 0.5
 files = []
 
 [completion]
-progressive = true
 min_context_words = 2
 max_context_words = 5
 min_frequency = 4

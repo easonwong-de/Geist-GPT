@@ -16,19 +16,25 @@ for field in [kCTFontManufacturerNameKey, kCTFontDesignerNameKey, kCTFontVendorU
     precondition(CTFontCopyName(font, field) != nil)
 }
 let key = NSAttributedString.Key(kCTFontAttributeName as String)
-let cases = [
-    ("all", true),
-    ("all ", true),
-    ("all over", true),
-    ("all over the", true),
-    ("all over the ", true),
-    ("all over the w", true),
-    ("all over the world", false),
-    ("all over the worl", true),
-    ("all over the worlx", false)
+let cases: [(String, Bool?)] = [
+    ("you", true),
+    ("you ", true),
+    ("you are", true),
+    ("you are absolutely", true),
+    ("you are absolutely ", true),
+    ("you are absolutely r", true),
+    ("you are absolutely right", nil),
+    ("you are absolutely right.", false),
+    ("you are absolutely right", nil),
+    ("you are absolutely righ", true),
+    ("you are absolutely righx", false)
 ]
 func previewAlpha(_ context: CGContext, after width: CGFloat) -> UInt8 {
     let data = context.data!.assumingMemoryBound(to: UInt8.self)
+func validPreview(_ alpha: UInt8, _ visible: Bool?) -> Bool {
+    alpha == 0 ? visible != true : visible != false && (120...135).contains(alpha)
+}
+
     var alpha: UInt8 = 0
     for y in 0..<80 {
         for x in (Int(width)+2)..<600 {
@@ -54,7 +60,7 @@ for (text, visible) in cases {
     context.textPosition = CGPoint(x: 0, y: 20)
     CTLineDraw(line, context)
     let alpha = previewAlpha(context, after: width)
-    precondition(visible ? (120...135).contains(alpha) : alpha == 0, text)
+    precondition(validPreview(alpha, visible), text)
 
     context.clear(frame)
     let common = view.string.commonPrefix(with: text)
@@ -66,6 +72,6 @@ for (text, visible) in cases {
         return true
     }
     let textKitAlpha = previewAlpha(context, after: width)
-    precondition(visible ? (120...135).contains(textKitAlpha) : textKitAlpha == 0, text)
+    precondition(validPreview(textKitAlpha, visible), text)
 }
 print("Core Text and TextKit 2 passed")

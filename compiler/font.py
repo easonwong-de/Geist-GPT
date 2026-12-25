@@ -93,9 +93,7 @@ def add_previews(font, base, tails, opacity):
     font['CPAL'] = buildCPAL([[(0.5, 0.5, 0.5, 1)]])
 
 
-def expand(rules, progressive=True, frequencies=None):
-    if not progressive:
-        return {context: ' ' + word for context, word in rules.items()}
+def expand(rules, frequencies=None):
     frequencies = frequencies or {}
     entries = [context + ' ' + word for context, word in rules.items()]
     entries.sort(key=lambda text: frequencies.get(text, 0), reverse=True)
@@ -108,11 +106,11 @@ def expand(rules, progressive=True, frequencies=None):
     return states
 
 
-def compile_font(base, rules, opacity=0.5, progressive=True, frequencies=None):
+def compile_font(base, rules, opacity=0.5, frequencies=None):
     font = TTFont(BytesIO(base), recalcTimestamp=False)
     if not rules:
         return base
-    states = expand(rules, progressive, frequencies)
+    states = expand(rules, frequencies)
     add_previews(font, base, set(states.values()), opacity)
     substitute(font, states)
     return serialise(font)

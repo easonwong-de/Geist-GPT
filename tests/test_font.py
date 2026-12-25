@@ -10,8 +10,8 @@ from compiler.corpus import completion_frequencies, dialogue_turns, mine, phrase
 from compiler.font import base_font, compile_font, expand
 
 
-def verify(font, rules, progressive, frequencies=None):
-    states = expand(rules, progressive, frequencies)
+def verify(font, rules, frequencies=None):
+    states = expand(rules, frequencies)
     for prefix, tail in states.items():
         expected = tail.lstrip() if prefix.endswith(' ') else tail
         buf = shape(font, prefix)
@@ -91,7 +91,7 @@ def test_evaluate_requires_next_word(font):
 
 
 def test_all_states(font, rules):
-    assert verify(font, rules, True) > 0
+    assert verify(font, rules) > 0
 
 
 def test_subset_and_colour(data):
@@ -117,13 +117,14 @@ def test_priority_and_shared_suffix(base):
     assert preview(font, shape(font, 'another the other')) == ' side'
     assert preview(font, shape(font, 'my first b')) == 'right'
     assert preview(font, shape(font, 'the other ')) == 'right'
-    assert verify(font, rules, True) > 10
+    assert verify(font, rules) > 10
 
 
-def test_non_progressive(base):
-    font = hb.Font(hb.Face(compile_font(base, {'a little': 'more'}, progressive=False)))
+def test_completion_from_first_letter(base):
+    font = hb.Font(hb.Face(compile_font(base, {'a little': 'more'})))
+    assert preview(font, shape(font, 'a')) == ' little more'
     assert preview(font, shape(font, 'a little')) == ' more'
-    assert preview(font, shape(font, 'a little ')) == ''
+    assert preview(font, shape(font, 'a little ')) == 'more'
 
 
 @pytest.mark.parametrize(('gsub', 'ttf'), [(5, 256), (256, 36), (0, 256)])
@@ -226,7 +227,7 @@ def test_observed_frequency_resolves_shared_prefixes(base, winner):
                            ('you are a', 'bsolutely right'), ('you are w', 'elcome'),
                            ('you are absolutely ', 'right'), ('you are welcome', '')]:
         assert preview(font, shape(font, text)) == expected
-    assert verify(font, rules, True, counts) > 20
+    assert verify(font, rules, counts) > 20
 
 
 def test_equal_frequency_uses_rule_priority(base):

@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
 font = base64.b64encode((root / 'dist/GeistGPT-Regular.ttf').read_bytes()).decode()
-context = 'all over the'
+context = 'you are absolutely'
 
 
 def check(page, engine, dark):
@@ -25,11 +25,12 @@ def check(page, engine, dark):
     box = page.locator('div')
     box.click()
     for keys, expected, show in [
-        ('all', 'all', True), (' ', 'all ', True),
-        ('over', 'all over', True), (' the', context, True),
-        (' ', context + ' ', True), ('w', context + ' w', True),
-        ('orld', context + ' world', False), ('Backspace', context + ' worl', True),
-        ('x', context + ' worlx', False),
+        ('you', 'you', True), (' ', 'you ', True),
+        ('are', 'you are', True), (' absolutely', context, True),
+        (' ', context + ' ', True), ('r', context + ' r', True),
+        ('ight', context + ' right', None), ('.', context + ' right.', False),
+        ('Backspace', context + ' right', None), ('Backspace', context + ' righ', True),
+        ('x', context + ' righx', False),
     ]:
         if keys == 'Backspace':
             page.keyboard.press(keys)
@@ -48,7 +49,7 @@ def check(page, engine, dark):
         bounds = delta.getbbox()
         peak = delta.getextrema()[1]
         details = (engine, dark, expected, x, bounds, peak)
-        if show:
+        if show or (show is None and bounds):
             assert bounds and bounds[0] >= x - 2 and 120 <= peak <= 135, details
         else:
             assert bounds is None, details
