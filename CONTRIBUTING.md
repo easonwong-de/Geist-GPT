@@ -36,10 +36,9 @@ python build.py
 
 ## Test
 
-Install the test dependencies and run the test suite.
+Run the test suite.
 
 ```sh
-python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
