@@ -66,6 +66,18 @@ Measure font and GSUB sizes, precision, coverage and shaping time for the built 
 python benchmark.py
 ```
 
+## Playground
+
+Start the local development server with Bun from the repository root.
+
+```sh
+cd playground
+bun install
+bun run dev
+```
+
+Open <http://localhost:3000> and type in the text area to try the font’s suggestions.
+
 ## Release
 
 Run [Release font](https://github.com/easonwong-de/Geist-GPT/actions/workflows/release.yml) with a version such as `1.2.3`.

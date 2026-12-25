@@ -1,6 +1,13 @@
-# Geist GPT
+<h1 align="center">Geist GPT</h1>
 
-**Geist** **G**enerative **P**re-trained **T**ypeFace is a font that suggests what comes next as you type.
+<p align="center">
+  <strong>Geist</strong> <strong>G</strong>enerative <strong>P</strong>re-trained <strong>T</strong>ypeFace is a font that suggests what comes next as you type.
+</p>
+
+<p align="center">
+  <a href="https://easonwong.de/geist-gpt">Try it</a> ·
+  <a href="https://github.com/easonwong-de/Geist-GPT/releases/latest">Download</a>
+</p>
 
 <img src=".github/hero.svg" width="100%" alt="The font suggests “you are absolutely right” after “you are a”.">
 

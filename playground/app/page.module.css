@@ -1,0 +1,166 @@
+@font-face {
+  font-family: "Geist GPT";
+  src: url("../public/GeistGPT-Regular.woff") format("woff");
+  font-display: swap;
+}
+
+.page {
+  color-scheme: light dark;
+  --paper: light-dark(#fff, #0a0a0a);
+  --ink: light-dark(#171717, #ededed);
+  --muted: light-dark(#666, #a1a1a1);
+  --accent: light-dark(#0070f3, #52a8ff);
+  --gutter: clamp(20px, 5vw, 88px);
+  margin: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    14px/1.4 "Geist GPT",
+    sans-serif;
+  font-feature-settings: "calt" 0;
+}
+
+.header,
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: var(--gutter);
+}
+
+.header {
+  padding-block: 22px;
+}
+
+.header nav,
+.header a,
+.footer button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: -0.04em;
+}
+
+.header nav {
+  gap: 24px;
+}
+
+.header a,
+.footer button {
+  min-height: 38px;
+  text-decoration: none;
+  color: inherit;
+  font: inherit;
+}
+
+.header a:hover {
+  color: var(--muted);
+}
+
+.header .download {
+  background: var(--ink);
+  color: var(--paper);
+  padding-inline: 16px;
+  border-radius: 8px;
+}
+
+.header .download:hover {
+  color: var(--paper);
+  background: light-dark(#383838, #ccc);
+}
+
+.download svg,
+.footer svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.main {
+  min-height: 0;
+  padding: clamp(24px, 9dvh, 108px) var(--gutter) 16px;
+}
+
+.main form,
+.main textarea {
+  height: 100%;
+  width: 100%;
+}
+
+.main textarea {
+  display: block;
+  padding: 0;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  caret-color: var(--accent);
+  font:
+    400 clamp(22px, min(7.5vw, 14dvh), 96px)/1.2 "Geist GPT",
+    sans-serif;
+  font-feature-settings: "calt" 1;
+}
+
+.main textarea::placeholder {
+  color: var(--muted);
+}
+
+.footer {
+  padding-block: 16px;
+  color: var(--muted);
+}
+
+.footer button {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.footer a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.footer a:hover,
+.footer button:hover {
+  color: var(--ink);
+}
+
+@media (max-width: 560px) {
+  .header {
+    padding-block: 14px;
+  }
+
+  .header h1 {
+    font-size: 18px;
+  }
+
+  .header nav {
+    gap: 8px;
+  }
+
+  .header a:first-child {
+    justify-content: center;
+    width: 38px;
+  }
+
+  .header a span {
+    display: none;
+  }
+
+  .header .download {
+    padding-inline: 12px;
+  }
+}
