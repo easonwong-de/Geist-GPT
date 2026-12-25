@@ -2,7 +2,7 @@
 
 **Geist** **G**enerative **P**re-trained **T**ypeFace is a font that suggests what comes next as you type.
 
-![The font suggests “world” after “all over the”, then “rld” as you type “wo”.](docs/autocomplete.png)
+![The font suggests “you are absolutely right” after “you are a”.](.github/hero.svg)
 
 ## Installation
 
@@ -40,4 +40,4 @@ OpenType substitution rules (GSUB) match what you type to a completion stored in
 
 Based on [Geist Regular](https://github.com/vercel/geist-font). Inspired by Shu Ding’s [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
-[Contributing](CONTRIBUTING.md) · [Data credits](source/NOTICE.txt) · [SIL Open Font License 1.1](source/OFL.txt)
+[Contributing](.github/CONTRIBUTING.md) · [Data credits](source/NOTICE.txt) · [SIL Open Font License 1.1](source/OFL.txt)
