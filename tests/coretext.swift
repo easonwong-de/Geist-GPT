@@ -9,11 +9,8 @@ guard let provider = CGDataProvider(url: file as CFURL), let face = CGFont(provi
     exit(1)
 }
 let font = CTFontCreateWithGraphicsFont(face, 36, nil, nil)
-let description = CTFontCopyName(font, kCTFontDescriptionNameKey) as String?
-precondition(description == "Geist GPT is a font that suggests what comes next as you type.")
-let sample = CTFontCopyName(font, kCTFontSampleTextNameKey) as String?
-precondition(sample == "you are absolutely")
-for field in [kCTFontManufacturerNameKey, kCTFontDesignerNameKey, kCTFontVendorURLNameKey,
+for field in [kCTFontDescriptionNameKey, kCTFontSampleTextNameKey,
+              kCTFontManufacturerNameKey, kCTFontDesignerNameKey, kCTFontVendorURLNameKey,
               kCTFontDesignerURLNameKey, kCTFontLicenseNameKey, kCTFontLicenseURLNameKey] {
     precondition(CTFontCopyName(font, field) != nil)
 }

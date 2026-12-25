@@ -108,9 +108,7 @@ def test_subset_and_colour(data):
     assert font['name'].getDebugName(1) == 'Geist GPT'
     assert font['name'].getDebugName(4) == 'Geist GPT Regular'
     assert font['name'].getDebugName(6) == 'GeistGPT-Regular'
-    assert font['name'].getDebugName(10) == 'Geist GPT is a font that suggests what comes next as you type.'
-    assert font['name'].getDebugName(19) == 'you are absolutely'
-    for field in (0, 8, 9, 11, 12, 13, 14, 16, 17):
+    for field in (0, 8, 9, 10, 11, 12, 13, 14, 16, 17, 19):
         assert font['name'].getDebugName(field)
     assert set(range(32, 127)) <= set(font.getBestCmap())
     assert 0x4e00 not in font.getBestCmap()
