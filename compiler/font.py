@@ -45,6 +45,7 @@ def base_font(version='1.0.0'):
     if 'GSUB' in font:
         del font['GSUB']
     names = {
+        0: (ROOT / 'source/OFL.txt').read_text().split('\n\n', 1)[0],
         1: FAMILY, 2: 'Regular', 3: f'{version};{POSTSCRIPT_NAME}',
         4: FAMILY + ' Regular', 5: f'Version {revision}; {version}', 6: POSTSCRIPT_NAME,
         10: 'Geist GPT is a font that suggests what comes next as you type.',

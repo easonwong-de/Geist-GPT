@@ -24,7 +24,17 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
     path = tmp_path / 'GeistGPT-Regular.ttf'
     woff = path.with_suffix('.woff')
     assert woff.read_bytes() == (public / woff.name).read_bytes()
+    licence = (build.ROOT / 'source/OFL.txt').read_text()
+    assert (tmp_path / 'OFL.txt').read_text() == (public / 'OFL.txt').read_text() == licence
     with TTFont(path) as desktop, TTFont(woff) as web:
+        with TTFont(build.ROOT / 'source/Geist-Regular.ttf') as original:
+            for font in (desktop, web):
+                names = font['name']
+                assert original['name'].getDebugName(0) in names.getDebugName(0)
+                assert 'Eason Wong & Yue' in names.getDebugName(0)
+                assert licence.startswith(names.getDebugName(0))
+                for key in (8, 9, 12, 13, 14):
+                    assert names.getDebugName(key) == original['name'].getDebugName(key)
         assert web.flavor == 'woff'
         assert desktop['COLR'].version == 1
         assert web['COLR'].version == 0
