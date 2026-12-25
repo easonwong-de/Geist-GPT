@@ -16,9 +16,9 @@ export default function Playground() {
             aria-label="GitHub"
           >
             <svg
-              width="18"
-              height="18"
-              viewBox="0 0 16 16"
+              width="16"
+              height="16"
+              viewBox="-1.6 -1.8 19.2 19.2"
               fill="currentColor"
               aria-hidden="true"
             >
@@ -33,7 +33,7 @@ export default function Playground() {
             href={repository + "/releases/latest"}
           >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" />
+              <path d="M12 3v12m-5-5 5 5 5-5M3 17v4h18v-4" />
             </svg>
             Download
           </a>

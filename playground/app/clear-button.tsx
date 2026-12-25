@@ -13,7 +13,7 @@ export default function ClearButton() {
       }}
     >
       <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M6 6l12 12M18 6 6 18" />
+        <path d="M3 3l18 18M21 3 3 21" />
       </svg>
       Clear
     </button>
