@@ -1,6 +1,6 @@
 # Geist GPT
 
-**Geist** **G**enerative **P**re-trained **T**ypeFace suggests what comes next as you type.
+**Geist** **G**enerative **P**re-trained **T**ypeFace is a font that suggests what comes next as you type.
 
 ![The font suggests “world” after “all over the”, then “rld” as you type “wo”.](docs/autocomplete.png)
 
@@ -14,14 +14,14 @@ Copy `GeistGPT-Regular.ttf` next to your CSS.
 
 ```css
 @font-face {
-  font-family: "Geist GPT";
-  src: url("./GeistGPT-Regular.ttf") format("truetype");
+	font-family: "Geist GPT";
+	src: url("./GeistGPT-Regular.ttf") format("truetype");
 }
 
 textarea,
 [contenteditable="true"] {
-  font-family: "Geist GPT", sans-serif;
-  font-feature-settings: "calt" 1;
+	font-family: "Geist GPT", sans-serif;
+	font-feature-settings: "calt" 1;
 }
 ```
 

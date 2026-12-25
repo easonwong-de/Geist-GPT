@@ -47,11 +47,9 @@ def base_font(version='1.0.0'):
     names = {
         1: FAMILY, 2: 'Regular', 3: f'{version};{POSTSCRIPT_NAME}',
         4: FAMILY + ' Regular', 5: f'Version {revision}; {version}', 6: POSTSCRIPT_NAME,
-        10: ('Geist GPT (Geist Generative Pre-trained TypeFace) suggests words and phrases '
-             'as you type. Based on Geist Regular, it uses OpenType contextual alternates '
-             'to display completions at reduced opacity without changing the text.'),
+        10: 'Geist GPT is a font that suggests what comes next as you type.',
         11: 'https://github.com/easonwong-de/Geist-GPT',
-        16: FAMILY, 17: 'Regular',
+        16: FAMILY, 17: 'Regular', 19: 'you are absolutely',
     }
     for key, value in names.items():
         font['name'].setName(value, key, 3, 1, 0x409)

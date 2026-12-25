@@ -10,7 +10,9 @@ guard let provider = CGDataProvider(url: file as CFURL), let face = CGFont(provi
 }
 let font = CTFontCreateWithGraphicsFont(face, 36, nil, nil)
 let description = CTFontCopyName(font, kCTFontDescriptionNameKey) as String?
-precondition(description?.contains("suggests words and phrases") == true)
+precondition(description == "Geist GPT is a font that suggests what comes next as you type.")
+let sample = CTFontCopyName(font, kCTFontSampleTextNameKey) as String?
+precondition(sample == "you are absolutely")
 for field in [kCTFontManufacturerNameKey, kCTFontDesignerNameKey, kCTFontVendorURLNameKey,
               kCTFontDesignerURLNameKey, kCTFontLicenseNameKey, kCTFontLicenseURLNameKey] {
     precondition(CTFontCopyName(font, field) != nil)
@@ -29,12 +31,12 @@ let cases: [(String, Bool?)] = [
     ("you are absolutely righ", true),
     ("you are absolutely righx", false)
 ]
-func previewAlpha(_ context: CGContext, after width: CGFloat) -> UInt8 {
-    let data = context.data!.assumingMemoryBound(to: UInt8.self)
 func validPreview(_ alpha: UInt8, _ visible: Bool?) -> Bool {
     alpha == 0 ? visible != true : visible != false && (120...135).contains(alpha)
 }
 
+func previewAlpha(_ context: CGContext, after width: CGFloat) -> UInt8 {
+    let data = context.data!.assumingMemoryBound(to: UInt8.self)
     var alpha: UInt8 = 0
     for y in 0..<80 {
         for x in (Int(width)+2)..<600 {

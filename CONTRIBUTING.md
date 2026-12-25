@@ -1,6 +1,9 @@
 ## Build
 
-Use Python 3.12 or later. Set up a virtual environment and build the font.
+> [!TIP]
+> Use Python 3.12 or later.
+
+Set up a virtual environment and build the font.
 
 ```sh
 python3 -m venv .venv
@@ -17,15 +20,16 @@ Add one phrase per line to [source/phrases.txt](source/phrases.txt). Use 1–8 w
 
 Edit [config.toml](config.toml) to choose training data, adjust how suggestions appear and set size limits.
 
-| Section | Setting | Effect |
-| --- | --- | --- |
-| `[source]` | `files` | Additional UTF-8 text files, one sentence per line |
-| `[font]` | `opacity` | Completion opacity |
-| `[completion]` | `min_context_words`, `max_context_words` | Context length for mining (1–8 words) |
-| `[completion]` | `min_frequency` | Minimum occurrences of a mined entry |
-| `[completion]` | `min_confidence` | Minimum share of times a mined word follows its context |
-| `[budget]` | `max_gsub_kib` | Maximum substitution table size in KiB |
-| `[budget]` | `max_font_kib` | Maximum font size in KiB |
+| Section        | Setting             | Current value | Effect                                                  |
+| -------------- | ------------------- | ------------- | ------------------------------------------------------- |
+| `[source]`     | `files`             | `[]`          | Additional UTF-8 text files, one sentence per line      |
+| `[font]`       | `opacity`           | `0.5`         | Completion opacity                                      |
+| `[completion]` | `min_context_words` | `2`           | Minimum context length for mining (1–8 words)           |
+| `[completion]` | `max_context_words` | `5`           | Maximum context length for mining (1–8 words)           |
+| `[completion]` | `min_frequency`     | `4`           | Minimum occurrences of a mined entry                    |
+| `[completion]` | `min_confidence`    | `0.65`        | Minimum share of times a mined word follows its context |
+| `[budget]`     | `max_gsub_kib`      | `1024`        | Maximum substitution table size in KiB                  |
+| `[budget]`     | `max_font_kib`      | `2048`        | Maximum font size in KiB                                |
 
 Rebuild to apply changes.
 
