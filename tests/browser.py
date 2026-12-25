@@ -26,7 +26,8 @@ def check(page, engine, dark):
     box.click()
     for keys, expected, show in [
         ('you', 'you', True), (' ', 'you ', True),
-        ('are', 'you are', True), (' absolutely', context, True),
+        ('a', 'you a', True), ('r', 'you ar', True),
+        ('e', 'you are', True), (' absolutely', context, True),
         (' ', context + ' ', True), ('r', context + ' r', True),
         ('ight', context + ' right', None), ('.', context + ' right.', False),
         ('Backspace', context + ' right', None), ('Backspace', context + ' righ', True),

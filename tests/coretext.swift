@@ -21,6 +21,8 @@ let key = NSAttributedString.Key(kCTFontAttributeName as String)
 let cases: [(String, Bool?)] = [
     ("you", true),
     ("you ", true),
+    ("you a", true),
+    ("you ar", true),
     ("you are", true),
     ("you are absolutely", true),
     ("you are absolutely ", true),
