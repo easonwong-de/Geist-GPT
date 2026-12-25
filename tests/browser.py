@@ -6,16 +6,15 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-font = base64.b64encode((root / 'dist/GeistGPT-Regular.woff').read_bytes()).decode()
 context = 'you are absolutely'
 
 
-def check(page, engine, dark):
+def check(page, engine, dark, font):
     fg, bg = ('white', 'black') if dark else ('black', 'white')
     size = 28 if page.viewport_size['width'] < 500 else 36
     page.set_content(f"""
         <style>
-          @font-face {{font-family: Demo; src: url(data:font/woff;base64,{font})}}
+          @font-face {{font-family: Demo; src: url({font})}}
           body {{margin: 0; color: {fg}; background: {bg}}}
           div {{font: {size}px/1.5 Demo; white-space: pre; caret-color: transparent; outline: none}}
         </style>
@@ -60,9 +59,12 @@ if __name__ == '__main__':
     with sync_playwright() as playwright:
         for engine in ('chromium', 'firefox', 'webkit'):
             with getattr(playwright, engine).launch() as browser:
-                for width in (390, 1280):
-                    page = browser.new_page(viewport={'width': width, 'height': 90})
-                    for dark in (False, True):
-                        check(page, engine, dark)
-                    page.close()
-                print(engine, 'passed')
+                for ext in ('ttf', 'woff'):
+                    data = (root / f'dist/GeistGPT-Regular.{ext}').read_bytes()
+                    font = f'data:font/{ext};base64,{base64.b64encode(data).decode()}'
+                    for width in (390, 1280):
+                        page = browser.new_page(viewport={'width': width, 'height': 90})
+                        for dark in (False, True):
+                            check(page, engine, dark, font)
+                        page.close()
+                    print(engine, ext, 'passed')

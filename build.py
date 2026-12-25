@@ -58,11 +58,10 @@ def main():
     data, _ = fit(base, rules, frequencies=frequencies,
                   **config['budget'], **config['font'])
     OUTPUT.mkdir(exist_ok=True)
-    (OUTPUT / f'{POSTSCRIPT_NAME}.ttf').write_bytes(data)
-    woff = web_font(data)
+    (OUTPUT / f'{POSTSCRIPT_NAME}.woff').write_bytes(web_font(data))
     for directory in (OUTPUT, PUBLIC):
         if directory.is_dir():
-            (directory / f'{POSTSCRIPT_NAME}.woff').write_bytes(woff)
+            (directory / f'{POSTSCRIPT_NAME}.ttf').write_bytes(data)
             for name in ('OFL.txt', 'NOTICE.txt'):
                 shutil.copyfile(ROOT / 'source' / name, directory / name)
 

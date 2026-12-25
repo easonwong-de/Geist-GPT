@@ -1,6 +1,12 @@
 @font-face {
+  font-family: "Geist";
+  src: url("../../source/Geist-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Geist GPT";
-  src: url("../public/GeistGPT-Regular.woff") format("woff");
+  src: url("../public/GeistGPT-Regular.ttf") format("truetype");
   font-display: swap;
 }
 
@@ -17,10 +23,7 @@
   height: 100dvh;
   background: var(--paper);
   color: var(--ink);
-  font:
-    14px/1.4 "Geist GPT",
-    sans-serif;
-  font-feature-settings: "calt" 0;
+  font: 14px/1.4 "Geist", sans-serif;
 }
 
 .header,
