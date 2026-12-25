@@ -1,0 +1,66 @@
+import base64
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image, ImageChops
+from playwright.sync_api import sync_playwright
+
+root = Path(__file__).resolve().parents[1]
+font = base64.b64encode((root / 'dist/GeistGPT-Regular.ttf').read_bytes()).decode()
+context = 'all over the'
+
+
+def check(page, engine, dark):
+    fg, bg = ('white', 'black') if dark else ('black', 'white')
+    size = 28 if page.viewport_size['width'] < 500 else 36
+    page.set_content(f"""
+        <style>
+          @font-face {{font-family: Demo; src: url(data:font/ttf;base64,{font})}}
+          body {{margin: 0; color: {fg}; background: {bg}}}
+          div {{font: {size}px/1.5 Demo; white-space: pre; caret-color: transparent; outline: none}}
+        </style>
+        <div contenteditable spellcheck="false"></div>
+    """)
+    page.evaluate(f'document.fonts.load("{size}px Demo")')
+    box = page.locator('div')
+    box.click()
+    for keys, expected, show in [
+        ('all', 'all', True), (' ', 'all ', True),
+        ('over', 'all over', True), (' the', context, True),
+        (' ', context + ' ', True), ('w', context + ' w', True),
+        ('orld', context + ' world', False), ('Backspace', context + ' worl', True),
+        ('x', context + ' worlx', False),
+    ]:
+        if keys == 'Backspace':
+            page.keyboard.press(keys)
+        else:
+            page.keyboard.type(keys)
+        assert box.text_content().replace('\xa0', ' ') == expected
+        caret = 'getSelection().getRangeAt(0).getBoundingClientRect().left'
+        x = page.evaluate(caret)
+        assert x > 0
+        actual = Image.open(BytesIO(page.screenshot())).convert('L')
+        box.evaluate('el => el.style.fontFeatureSettings = \'"calt" 0\'')
+        assert abs(page.evaluate(caret) - x) < 0.1
+        plain = Image.open(BytesIO(page.screenshot())).convert('L')
+        box.evaluate('el => el.style.fontFeatureSettings = ""')
+        delta = ImageChops.difference(actual, plain)
+        bounds = delta.getbbox()
+        peak = delta.getextrema()[1]
+        details = (engine, dark, expected, x, bounds, peak)
+        if show:
+            assert bounds and bounds[0] >= x - 2 and 120 <= peak <= 135, details
+        else:
+            assert bounds is None, details
+
+
+if __name__ == '__main__':
+    with sync_playwright() as playwright:
+        for engine in ('chromium', 'firefox', 'webkit'):
+            with getattr(playwright, engine).launch() as browser:
+                for width in (390, 1280):
+                    page = browser.new_page(viewport={'width': width, 'height': 90})
+                    for dark in (False, True):
+                        check(page, engine, dark)
+                    page.close()
+                print(engine, 'passed')

@@ -1,0 +1,69 @@
+## Build
+
+Use Python 3.12 or later. Set up a virtual environment and build the font.
+
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python build.py
+```
+
+Find the font, licence and credits in `dist/`.
+
+## Customise
+
+Add one phrase per line to [source/phrases.txt](source/phrases.txt). Use 1–8 words followed by the word you want the font to suggest.
+
+Edit [config.toml](config.toml) to choose training data, adjust how suggestions appear and set size limits.
+
+| Section | Setting | Effect |
+| --- | --- | --- |
+| `[source]` | `files` | Additional UTF-8 text files, one sentence per line |
+| `[font]` | `opacity` | Completion opacity |
+| `[completion]` | `progressive` | Start at the first matching letter. Disable to wait for a complete context. |
+| `[completion]` | `min_context_words`, `max_context_words` | Context length for mining (1–8 words) |
+| `[completion]` | `min_frequency` | Minimum occurrences of a mined entry |
+| `[completion]` | `min_confidence` | Minimum share of times a mined word follows its context |
+| `[budget]` | `max_gsub_kib` | Maximum substitution table size in KiB |
+| `[budget]` | `max_font_kib` | Maximum font size in KiB |
+
+Rebuild to apply changes.
+
+```sh
+python build.py
+```
+
+## Test
+
+Install the test dependencies and run the test suite.
+
+```sh
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Test suggestion visibility and caret position in a browser.
+
+```sh
+python -m playwright install --only-shell chromium firefox webkit
+python tests/browser.py
+```
+
+Check Core Text and TextKit 2 on macOS.
+
+```sh
+swift tests/coretext.swift
+```
+
+## Benchmark
+
+Measure font and GSUB sizes, precision, coverage and shaping time for the built font.
+
+```sh
+python benchmark.py
+```
+
+## Release
+
+Run [Release font](https://github.com/easonwong-de/Geist-GPT/actions/workflows/release.yml) with a version such as `1.2.3`.

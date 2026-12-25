@@ -1,0 +1,16 @@
+[font]
+opacity = 0.5
+
+[source]
+files = []
+
+[completion]
+progressive = true
+min_context_words = 2
+max_context_words = 5
+min_frequency = 4
+min_confidence = 0.65
+
+[budget]
+max_gsub_kib = 1024
+max_font_kib = 2048

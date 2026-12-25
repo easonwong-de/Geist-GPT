@@ -1,0 +1,43 @@
+name: Release font
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version number (e.g. 1.2.3)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency: release-font
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.x'
+          check-latest: true
+          cache: pip
+      - run: python -m pip install -r requirements.txt pytest==9.2.0
+      - run: python build.py --version "$VERSION"
+      - run: python -m pytest -q
+      - name: Benchmark release
+        shell: bash
+        run: python benchmark.py | tee "$RUNNER_TEMP/benchmarks.md" "$GITHUB_STEP_SUMMARY"
+      - name: Package font and licence
+        run: zip -j "GeistGPT-v$VERSION.zip" dist/GeistGPT-Regular.ttf dist/OFL.txt dist/NOTICE.txt
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v$VERSION" "GeistGPT-v$VERSION.zip" \
+            --target "$GITHUB_SHA" --title "Geist GPT v$VERSION" --generate-notes --notes-file "$RUNNER_TEMP/benchmarks.md"

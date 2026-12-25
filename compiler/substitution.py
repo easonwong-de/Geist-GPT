@@ -1,0 +1,122 @@
+from itertools import batched
+from string import ascii_lowercase
+
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.otlLib.builder import buildCoverage, buildLookup
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib.tables import otTables as ot
+
+
+def mark_initials(font, groups):
+    letters = [g for c in ascii_lowercase for g in groups[c]]
+    marked = ['initial.' + g for g in letters]
+    for name in marked:
+        font['glyf'][name] = TTGlyphPen(None).glyph()
+        font['hmtx'][name] = 0, 0
+    addOpenTypeFeaturesFromString(font, f"""
+        languagesystem DFLT dflt;
+        languagesystem latn dflt;
+        @letter = [{" ".join(letters)}];
+        @initial = [{" ".join(marked)}];
+        @word = [@letter @initial quotesingle quoteright underscore
+                 zero one two three four five six seven eight nine];
+        feature calt {{
+            lookup MarkInitial {{
+                ignore sub @word @letter';
+                sub @letter' by @initial;
+            }} MarkInitial;
+            lookup Restore {{
+                sub @initial by @letter;
+            }} Restore;
+        }} calt;
+    """, tables=['GSUB'])
+
+
+def tokens(prefix):
+    return [c.upper() if i == 0 or prefix[i-1] == ' ' else c
+            for i, c in enumerate(prefix)]
+
+
+def rule(backtrack, lookup=None, lookahead=()):
+    item = ot.ChainSubClassRule()
+    item.Backtrack = backtrack
+    item.Input = []
+    item.LookAhead = list(lookahead)
+    item.SubstLookupRecord = []
+    if lookup is not None:
+        record = ot.SubstLookupRecord()
+        record.SequenceIndex = 0
+        record.LookupListIndex = lookup
+        item.SubstLookupRecord.append(record)
+    return item
+
+
+def table(rows, classes, groups, codes, glyph_map, before_space):
+    sub = ot.ChainContextSubst()
+    sub.Format = 2
+    sub.InputClassDef = sub.BacktrackClassDef = classes
+    sub.LookAheadClassDef = ot.ClassDef()
+    if before_space:
+        sub.LookAheadClassDef.classDefs = {g: 1 for g in groups[' ']}
+        guards = [(0,), (1, 0), (1, 1)]
+        lookahead = (1,)
+    else:
+        sub.LookAheadClassDef.classDefs = {}
+        guards = [(0,)]
+        lookahead = ()
+    sub.ChainSubClassSet = [None] * (len(groups) + 1)
+    covered = []
+    for pattern, lookup in rows:
+        index = codes[pattern[-1]]
+        if sub.ChainSubClassSet[index] is None:
+            covered.extend(groups[pattern[-1]])
+            rules = ot.ChainSubClassSet()
+            rules.ChainSubClassRule = [rule([], lookahead=guard) for guard in guards]
+            sub.ChainSubClassSet[index] = rules
+        backtrack = [codes[c] for c in reversed(pattern[:-1])]
+        sub.ChainSubClassSet[index].ChainSubClassRule.append(rule(backtrack, lookup, lookahead))
+    sub.Coverage = buildCoverage(covered, glyph_map)
+    return sub
+
+
+def substitute(font, states):
+    cmap = font.getBestCmap()
+    groups = {c: [c, c.upper()] for c in ascii_lowercase}
+    mark_initials(font, groups)
+    for c in ascii_lowercase:
+        groups[c.upper()] = ['initial.' + g for g in groups[c]]
+    groups[' '] = sorted({cmap[32], cmap[160]})
+    groups["'"] = ['quotesingle', 'quoteright']
+    codes = {c: i for i, c in enumerate(groups, 1)}
+    classes = ot.ClassDef()
+    classes.classDefs = {g: codes[c] for c in groups for g in groups[c]}
+    gsub = font['GSUB'].table
+    lookups = gsub.LookupList.Lookup
+    first_action = len(lookups)
+    actions = {}
+    rows = {True: [], False: []}
+    for prefix, tail in sorted(states.items(), key=lambda pair: -len(pair[0])):
+        before_space = prefix.endswith(' ')
+        pattern = tokens(prefix.removesuffix(' '))
+        last = pattern[-1]
+        by_tail = actions.setdefault(last, {})
+        if tail not in by_tail:
+            index = first_action + len(by_tail)
+            if index == len(lookups):
+                sub = ot.MultipleSubst()
+                sub.mapping = {}
+                lookups.append(buildLookup([sub], table='GSUB'))
+            by_tail[tail] = index
+            mapping = lookups[index].SubTable[0].mapping
+            for glyph in groups[last]:
+                mapping[glyph] = [glyph, 'preview.' + tail.replace(' ', '_')]
+        index = by_tail[tail]
+        rows[before_space].append((pattern, index))
+    glyph_map = font.getReverseGlyphMap(rebuild=True)
+    tables = [table(batch, classes, groups, codes, glyph_map, before_space)
+              for before_space in (True, False) for batch in batched(rows[before_space], 256)]
+    feature = gsub.FeatureList.FeatureRecord[0].Feature
+    restore = feature.LookupListIndex[-1]
+    feature.LookupListIndex.append(len(lookups))
+    lookups.append(lookups[restore])
+    lookups[restore] = buildLookup(tables, table='GSUB', extension=True)
