@@ -2,7 +2,7 @@
 
 **Geist** **G**enerative **P**re-trained **T**ypeFace is a font that suggests what comes next as you type.
 
-![The font suggests “you are absolutely right” after “you are a”.](.github/hero.svg)
+<img src=".github/hero.svg" width="100%" alt="The font suggests “you are absolutely right” after “you are a”.">
 
 ## Installation
 
