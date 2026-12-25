@@ -81,6 +81,15 @@ def test_completion(font, text, tail):
     assert len(buf.glyph_infos) == len(text) + int(bool(tail))
 
 
+@pytest.mark.parametrize('ending', ['\n', '\r', '\r\n', '\u2028', '\u2029'])
+def test_line_break_preserves_preview(font, ending):
+    for text in ('y', 'you', 'you ar'):
+        expected = shape(font, text).glyph_infos
+        actual = shape(font, text + ending).glyph_infos
+        assert [g.codepoint for g in actual[:-len(ending)]] == [g.codepoint for g in expected]
+        assert preview(font, shape(font, text))
+
+
 def test_evaluate_requires_next_word(font):
     sentences = ['You are absolutely', 'You are absolutely. You are absolutely right.',
                  'You are absolutely wrong.']

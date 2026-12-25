@@ -19,10 +19,15 @@ for field in [kCTFontManufacturerNameKey, kCTFontDesignerNameKey, kCTFontVendorU
 }
 let key = NSAttributedString.Key(kCTFontAttributeName as String)
 let cases: [(String, Bool?)] = [
+    ("y", true),
+    ("y\n", true),
     ("you", true),
+    ("you\n", true),
     ("you ", true),
     ("you a", true),
     ("you ar", true),
+    ("you ar\n", true),
+    ("you ar ", false),
     ("you are", true),
     ("you are absolutely", true),
     ("you are absolutely ", true),

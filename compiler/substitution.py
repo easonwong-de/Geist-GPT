@@ -56,12 +56,12 @@ def table(rows, classes, groups, codes, glyph_map, before_space):
     sub.Format = 2
     sub.InputClassDef = sub.BacktrackClassDef = classes
     sub.LookAheadClassDef = ot.ClassDef()
+    sub.LookAheadClassDef.classDefs = {'linebreak': 2}
     if before_space:
-        sub.LookAheadClassDef.classDefs = {g: 1 for g in groups[' ']}
+        sub.LookAheadClassDef.classDefs.update(dict.fromkeys(groups[' '], 1))
         guards = [(0,), (1, 0), (1, 1)]
         lookahead = (1,)
     else:
-        sub.LookAheadClassDef.classDefs = {}
         guards = [(0,)]
         lookahead = ()
     sub.ChainSubClassSet = [None] * (len(groups) + 1)
@@ -80,6 +80,11 @@ def table(rows, classes, groups, codes, glyph_map, before_space):
 
 
 def substitute(font, states):
+    font['glyf']['linebreak'] = TTGlyphPen(None).glyph()
+    font['hmtx']['linebreak'] = 0, 0
+    for subtable in font['cmap'].tables:
+        if subtable.isUnicode():
+            subtable.cmap.update(dict.fromkeys((10, 13, 0x2028, 0x2029), 'linebreak'))
     cmap = font.getBestCmap()
     groups = {c: [c, c.upper()] for c in ascii_lowercase}
     mark_initials(font, groups)
