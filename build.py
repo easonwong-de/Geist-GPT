@@ -6,9 +6,10 @@ from io import BytesIO
 from fontTools.ttLib import TTFont
 
 from compiler.corpus import CACHE, completion_frequencies, mine, phrases, ranked, split
-from compiler.font import POSTSCRIPT_NAME, ROOT, base_font, compile_font
+from compiler.font import POSTSCRIPT_NAME, ROOT, base_font, compile_font, web_font
 
 OUTPUT = ROOT / 'dist'
+PUBLIC = ROOT / 'playground/public'
 
 
 def settings():
@@ -58,8 +59,12 @@ def main():
                   **config['budget'], **config['font'])
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / f'{POSTSCRIPT_NAME}.ttf').write_bytes(data)
-    shutil.copyfile(ROOT / 'source/OFL.txt', OUTPUT / 'OFL.txt')
-    shutil.copyfile(ROOT / 'source/NOTICE.txt', OUTPUT / 'NOTICE.txt')
+    woff = web_font(data)
+    for directory in (OUTPUT, PUBLIC):
+        if directory.is_dir():
+            (directory / f'{POSTSCRIPT_NAME}.woff').write_bytes(woff)
+            for name in ('OFL.txt', 'NOTICE.txt'):
+                shutil.copyfile(ROOT / 'source' / name, directory / name)
 
 
 if __name__ == '__main__':

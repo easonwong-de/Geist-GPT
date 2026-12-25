@@ -1,6 +1,7 @@
 import sys
 
 import pytest
+from fontTools.ttLib import TTFont
 
 import benchmark
 import build
@@ -13,11 +14,22 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
     for module in (build, benchmark):
         monkeypatch.setattr(module, 'OUTPUT', tmp_path)
         monkeypatch.setattr(module, 'split', split)
+    public = tmp_path / 'public'
+    public.mkdir()
+    monkeypatch.setattr(build, 'PUBLIC', public)
     monkeypatch.setattr(sys, 'argv', ['build.py', '--version', '2.1.3'])
     build.main()
     assert capsys.readouterr().out == ''
 
     path = tmp_path / 'GeistGPT-Regular.ttf'
+    woff = path.with_suffix('.woff')
+    assert woff.read_bytes() == (public / woff.name).read_bytes()
+    with TTFont(path) as desktop, TTFont(woff) as web:
+        assert web.flavor == 'woff'
+        assert desktop['COLR'].version == 1
+        assert web['COLR'].version == 0
+        assert web['head'].fontRevision == desktop['head'].fontRevision
+        assert web.getTableData('GSUB') == desktop.getTableData('GSUB')
     data = path.read_bytes()
     monkeypatch.setattr(sys, 'argv', ['benchmark.py'])
     benchmark.main()

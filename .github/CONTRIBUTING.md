@@ -12,7 +12,7 @@ python -m pip install -r requirements.txt
 python build.py
 ```
 
-Find the font, licence and credits in `dist/`.
+Find the desktop font (TTF), web font (WOFF), licence and credits in `dist/`. The build also updates the web font, licence and credits in `playground/public/`.
 
 ## Customise
 

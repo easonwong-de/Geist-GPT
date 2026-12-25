@@ -91,6 +91,22 @@ def add_previews(font, base, tails, opacity):
     font['CPAL'] = buildCPAL([[(0.5, 0.5, 0.5, 1)]])
 
 
+def web_font(data):
+    """Use COLR v0 for WebKit and retain preview bounds for Firefox."""
+    font = TTFont(BytesIO(data), recalcTimestamp=False)
+    if 'COLR' in font:
+        layers = {}
+        for record in font['COLR'].table.BaseGlyphList.BaseGlyphPaintRecord:
+            glyph = record.BaseGlyph
+            outline = record.Paint.Glyph
+            font['glyf'][glyph] = font['glyf'][outline]
+            font['hmtx'][glyph] = 0, font['hmtx'][outline][1]
+            layers[glyph] = [(outline, 0)]
+        font['COLR'] = buildCOLR(layers, version=0)
+    font.flavor = 'woff'
+    return serialise(font)
+
+
 def expand(rules, frequencies=None):
     frequencies = frequencies or {}
     entries = [context + ' ' + word for context, word in rules.items()]

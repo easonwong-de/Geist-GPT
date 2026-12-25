@@ -6,7 +6,7 @@ from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 
 root = Path(__file__).resolve().parents[1]
-font = base64.b64encode((root / 'dist/GeistGPT-Regular.ttf').read_bytes()).decode()
+font = base64.b64encode((root / 'dist/GeistGPT-Regular.woff').read_bytes()).decode()
 context = 'you are absolutely'
 
 
@@ -15,7 +15,7 @@ def check(page, engine, dark):
     size = 28 if page.viewport_size['width'] < 500 else 36
     page.set_content(f"""
         <style>
-          @font-face {{font-family: Demo; src: url(data:font/ttf;base64,{font})}}
+          @font-face {{font-family: Demo; src: url(data:font/woff;base64,{font})}}
           body {{margin: 0; color: {fg}; background: {bg}}}
           div {{font: {size}px/1.5 Demo; white-space: pre; caret-color: transparent; outline: none}}
         </style>

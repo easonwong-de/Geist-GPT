@@ -6,16 +6,16 @@
 
 ## Installation
 
-Download the font from the [latest release](https://github.com/easonwong-de/Geist-GPT/releases/latest) or [build from source](CONTRIBUTING.md#build).
+Download the font from the [latest release](https://github.com/easonwong-de/Geist-GPT/releases/latest) or [build from source](.github/CONTRIBUTING.md#build).
 
 ### Web
 
-Copy `GeistGPT-Regular.ttf` next to your CSS.
+Copy `GeistGPT-Regular.woff` next to your CSS.
 
 ```css
 @font-face {
 	font-family: "Geist GPT";
-	src: url("./GeistGPT-Regular.ttf") format("truetype");
+	src: url("./GeistGPT-Regular.woff") format("woff");
 }
 
 textarea,
@@ -34,7 +34,7 @@ Install `GeistGPT-Regular.ttf` and select **Geist GPT** in your text editor.
 
 ## How it works
 
-OpenType substitution rules (GSUB) match what you type to a completion stored in the font. If several entries match, the most frequent one in the training data wins. COLR v1 draws the remaining text at half opacity. Only what you type becomes part of the document.
+OpenType substitution rules (GSUB) match what you type to a completion stored in the font. If several entries match, the most frequent one in the training data wins. The desktop font displays suggestions at half opacity. The web font displays them in grey. Only what you type becomes part of the document.
 
 ## Credits
 
