@@ -47,4 +47,10 @@ OpenType substitution rules (GSUB) match what you type to a completion stored in
 
 Based on [Geist Regular](https://github.com/vercel/geist-font). Inspired by Shu Ding’s [Geist Mono Highlight](https://geist-mono-highlight.vercel.app/).
 
-[Contributing](.github/CONTRIBUTING.md) · [Data credits](source/NOTICE.txt) · [SIL Open Font License 1.1](source/OFL.txt)
+Geist GPT is an independent project and is not affiliated with Vercel or OpenAI.
+
+## Licences
+
+- Compiler, build scripts, tests and playground code — [MIT](LICENSE)
+- Geist Regular and Geist GPT fonts — [SIL Open Font License 1.1](source/OFL.txt)
+- Taskmaster-1 data — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Data credits](source/NOTICE.txt)

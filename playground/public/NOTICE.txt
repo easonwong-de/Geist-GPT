@@ -1,3 +1,5 @@
+Geist GPT is an independent project and is not affiliated with Vercel or OpenAI.
+
 Geist GPT mines word sequences from customer turns in Taskmaster-1.
 Annotated spans are removed and the remaining text is normalised and counted.
 
