@@ -66,6 +66,15 @@ Measure font and GSUB sizes, precision, coverage and shaping time for the built 
 python benchmark.py
 ```
 
+| Metric              | Description                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------ |
+| GSUB/TTF size       | OpenType `GSUB` table size and total size of `GeistGPT-Regular.ttf` in KiB                             |
+| GSUB/WOFF size      | Compressed `GSUB` table size and total size of `GeistGPT-Regular.woff` in KiB                          |
+| Precision           | Share of shown next-word suggestions that match the expected word                                      |
+| Coverage            | Share of evaluated word boundaries where a suggestion is shown                                         |
+| Median shaping time | Median HarfBuzz shaping time across 200 runs on a 256-character string (after 10 warm-up runs), in µs  |
+| Evaluation samples  | Number of held-out sentences used to compute precision and coverage                                    |
+
 ## Playground
 
 Start the local development server with Bun from the repository root.

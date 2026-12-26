@@ -88,27 +88,34 @@ def percentage(value):
 
 def main():
     path = OUTPUT / f'{POSTSCRIPT_NAME}.ttf'
+    woff_path = OUTPUT / f'{POSTSCRIPT_NAME}.woff'
     parser = argparse.ArgumentParser(description=f'Benchmark the built {path.name} font.')
     parser.parse_args()
     if not path.is_file():
         parser.error(f'{path.name} is missing. Run python build.py first.')
+    if not woff_path.is_file():
+        parser.error(f'{woff_path.name} is missing. Run python build.py first.')
 
     data = path.read_bytes()
+    woff = woff_path.read_bytes()
     font = hb.Font(hb.Face(data))
     config = settings()
     _, test = split(CACHE, **config['source'])
     metrics = evaluate(font, test, config['completion']['min_context_words'])
     latency = timing(font)[256]['median_us']
     gsub = sizes(data).get('GSUB', 0)
+    woff_gsub = sizes(woff).get('GSUB', 0)
 
     print('| Metric | Value |')
     print('| --- | ---: |')
-    print(f'| Font size | {len(data) / 1024:,.1f} KiB |')
-    print(f'| GSUB size | {gsub / 1024:,.1f} KiB |')
+    print(f'| GSUB/TTF size | {gsub / 1024:,.1f} KiB / {len(data) / 1024:,.1f} KiB |')
+    print(f'| GSUB/WOFF size | {woff_gsub / 1024:,.1f} KiB / {len(woff) / 1024:,.1f} KiB |')
     print(f"| Precision | {percentage(metrics['precision'])} |")
     print(f"| Coverage | {percentage(metrics['coverage'])} |")
-    print(f'| Median shaping time (256 characters) | {latency:.1f} µs |')
+    print(f'| Median shaping time | {latency:.1f} µs |')
     print(f'| Evaluation samples | {len(test):,} |')
+    print()
+    print('[Metric definitions](https://github.com/easonwong-de/Geist-GPT/blob/main/.github/CONTRIBUTING.md#benchmark)')
 
 
 if __name__ == '__main__':

@@ -46,14 +46,16 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
     output = capsys.readouterr().out
     rows = output.splitlines()
     assert rows[:2] == ['| Metric | Value |', '| --- | ---: |']
-    assert len(rows) == 8
-    assert all(row.startswith('| ') and row.endswith(' |') and row.count('|') == 3 for row in rows)
-    assert rows[2] == f'| Font size | {len(data) / 1024:,.1f} KiB |'
-    assert rows[3].startswith('| GSUB size | ')
+    assert len(rows) == 10
+    assert all(row.startswith('| ') and row.endswith(' |') and row.count('|') == 3 for row in rows[:8])
+    assert rows[2].startswith('| GSUB/TTF size | ') and rows[2].endswith(f' / {len(data) / 1024:,.1f} KiB |')
+    assert rows[3].startswith('| GSUB/WOFF size | ') and rows[3].endswith(f' / {woff.stat().st_size / 1024:,.1f} KiB |')
     assert rows[4].startswith('| Precision | ')
     assert rows[5].startswith('| Coverage | ')
-    assert rows[6].startswith('| Median shaping time (256 characters) | ')
+    assert rows[6].startswith('| Median shaping time | ')
     assert rows[7] == '| Evaluation samples | 1 |'
+    assert rows[8] == ''
+    assert rows[9] == '[Metric definitions](https://github.com/easonwong-de/Geist-GPT/blob/main/.github/CONTRIBUTING.md#benchmark)'
     assert path.read_bytes() == data
 
 
