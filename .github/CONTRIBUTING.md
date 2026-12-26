@@ -78,7 +78,9 @@ python benchmark.py
 
 ## Playground
 
-Start the local development server with Bun from the repository root.
+### Develop
+
+Start the local development server with Bun.
 
 ```sh
 cd playground
@@ -86,7 +88,29 @@ bun install
 bun run dev
 ```
 
-Open <http://localhost:3000> and type in the text area to try the font’s suggestions.
+Open <http://localhost:3000>. It uses your local build in `font/dist/` when available, or falls back to the latest npm release.
+
+### Deploy
+
+Build and publish the static export to your server.
+
+```sh
+#!/usr/bin/env bash
+set -euo pipefail
+
+site=/path/to/site
+work=$(mktemp -d)
+trap 'rm -rf -- "$work"' EXIT
+
+git clone --depth 1 --branch main https://github.com/easonwong-de/Geist-GPT.git "$work/repo"
+cd "$work/repo/playground"
+bun install --frozen-lockfile
+bun run build
+
+test -s out/index.html
+find "$site" -mindepth 1 -delete
+cp -a out/. "$site/"
+```
 
 ## Release
 
