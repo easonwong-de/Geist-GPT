@@ -8,11 +8,7 @@ export default function ClearButton() {
       form="playground"
       type="button"
       onClick={(event) => {
-        const textarea = event.currentTarget.form?.querySelector("textarea");
-        if (!textarea) return;
-        textarea.value = "";
-        textarea.dispatchEvent(new Event("input", { bubbles: true }));
-        textarea.focus();
+        event.currentTarget.form?.dispatchEvent(new Event("geist:clear"));
       }}
     >
       <span

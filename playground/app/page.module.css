@@ -9,7 +9,7 @@
   --paper: light-dark(#fff, #0a0a0a);
   --ink: light-dark(#171717, #ededed);
   --muted: light-dark(#666, #a1a1a1);
-  --accent: light-dark(#0070f3, #52a8ff);
+  --accent: light-dark(#1d4ed8, #3b82f6);
   --gutter: clamp(20px, 5vw, 88px);
   margin: 0;
   display: grid;
@@ -70,6 +70,14 @@
   font: inherit;
 }
 
+.header a:focus-visible,
+.footer a:focus-visible,
+.footer button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
 .header a:hover {
   color: var(--muted);
 }
@@ -119,52 +127,97 @@
 }
 
 .main form,
-.main textarea {
+.editor {
   position: relative;
   height: 100%;
   width: 100%;
 }
 
-.main form {
-  overflow: clip;
+.editor :global(.cm-editor) {
+  height: 100%;
+  background: transparent;
+  color: inherit;
+  outline: none;
 }
 
-.preview,
-.main textarea {
-  white-space: pre-wrap;
-  overflow-wrap: break-word;
+.editor :global(.cm-editor.cm-focused) {
+  outline: none;
+}
+
+.editor :global(.cm-scroller) {
+  overflow: auto;
+  padding: 0.08em 0.06em;
+  margin: -0.08em -0.06em;
   font:
     400 clamp(22px, min(7.5vw, 14dvh), 96px)/1.2 "Geist GPT",
     sans-serif;
-}
-
-.preview {
-  position: absolute;
-  inset: 0 0 auto;
-  pointer-events: none;
-  user-select: none;
-  color: var(--paper);
   font-feature-settings: "calt" 1;
 }
 
-.preview > div {
-  clip-path: inset(calc(100% - 1lh) 0 0);
-}
-
-.main textarea {
-  display: block;
+.editor :global(.cm-content) {
   padding: 0;
-  border: none;
-  outline: none;
-  resize: none;
-  background: transparent;
-  color: inherit;
-  caret-color: var(--accent);
-  font-feature-settings: "calt" 0;
+  caret-color: transparent;
 }
 
-.main textarea::placeholder {
+.editor :global(.cm-line) {
+  padding: 0;
+}
+
+.editor :global(.cm-placeholder) {
   color: var(--muted);
+}
+
+.editor :global(.cm-editor .cm-cursorLayer) {
+  display: block !important;
+  pointer-events: none;
+  animation: blink 1.4s ease-in-out infinite !important;
+}
+
+.page:has(a:focus, button:focus) .editor :global(.cm-editor .cm-cursorLayer) {
+  display: none !important;
+}
+
+.editor[data-typing="true"] :global(.cm-editor .cm-cursorLayer) {
+  animation: none !important;
+  opacity: 1 !important;
+}
+
+.editor :global(.cm-editor .cm-cursor-primary) {
+  display: block;
+  border-left: none;
+  width: 0.06em;
+  margin-left: -0.03em;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.editor :global(.cm-editor .cm-selectionBackground) {
+  background: color-mix(in srgb, var(--accent) 28%, transparent) !important;
+  border-radius: 0.08em;
+}
+
+.editor :global(.cm-content ::selection) {
+  background: transparent;
+}
+
+@keyframes blink {
+  0%,
+  25% {
+    opacity: 1;
+  }
+  50%,
+  75% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor :global(.cm-editor .cm-cursorLayer) {
+    animation: none !important;
+  }
 }
 
 .footer {
