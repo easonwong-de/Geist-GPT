@@ -31,7 +31,7 @@ def font_revision(version):
     return f"{major}.{minor:02d}{patch:02d}"
 
 
-def base_font(version="1.0.0"):
+def base_font(version="0.0.0"):
     revision = font_revision(version)
     font = TTFont(ROOT / "source/Geist-Regular.ttf", recalcTimestamp=False)
     options = Options()

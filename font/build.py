@@ -47,7 +47,7 @@ def fit(base, rules, max_gsub_kb, max_font_kb, **options):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--version", default="1.0.0", help="Release version, e.g. 1.2.3"
+        "--version", default="0.0.0", help="Release version, e.g. 1.2.3"
     )
     args = parser.parse_args()
     try:

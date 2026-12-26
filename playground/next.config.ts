@@ -11,6 +11,8 @@ const useLocalFont =
 
 const config: NextConfig = {
   output: "export",
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   turbopack: {
     root: path.resolve(__dirname, ".."),
     resolveAlias: useLocalFont

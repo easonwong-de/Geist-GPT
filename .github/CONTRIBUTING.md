@@ -1,4 +1,6 @@
-## Build
+## Font
+
+### Build
 
 > [!TIP]
 > Use Python 3.12 or later.
@@ -6,16 +8,15 @@
 Set up a virtual environment and build the font.
 
 ```sh
-cd font
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements.txt
-python build.py
+python3 -m venv font/.venv
+source font/.venv/bin/activate
+python -m pip install -r font/requirements.txt
+python font/build.py
 ```
 
-Find both fonts (TTF and WOFF2), the licence and credits in `font/dist/`.
+Find both fonts (TTF and WOFF2), the licence and credits in `font/dist/`. On the first build, [Tatoeba](https://tatoeba.org/en/downloads) English sentences ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)) and [Taskmaster-1](https://github.com/google-research-datasets/Taskmaster/tree/d92cb6af3005f1dc09c39e75e7daf4a04905e00b/TM-1-2019) dialogues ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) are downloaded and cached in `font/.cache/`.
 
-## Customise
+### Customise
 
 Add one phrase per line to [font/source/phrases.txt](font/source/phrases.txt). Use 1–8 words followed by the word you want the font to suggest.
 
@@ -35,36 +36,36 @@ Edit [font/config.toml](font/config.toml) to choose training data, adjust how su
 Rebuild to apply changes.
 
 ```sh
-python build.py
+python font/build.py
 ```
 
-## Test
+### Test
 
 Run the test suite.
 
 ```sh
-python -m pytest -q
+PYTHONPATH=font python -m pytest font -q
 ```
 
 Test suggestion visibility and caret position in a browser.
 
 ```sh
 python -m playwright install --only-shell chromium firefox webkit
-python tests/browser.py
+python font/tests/browser.py
 ```
 
 Check Core Text and TextKit 2 on macOS.
 
 ```sh
-swift tests/coretext.swift
+swift font/tests/coretext.swift
 ```
 
-## Benchmark
+### Benchmark
 
 Measure font and GSUB sizes, precision, coverage and shaping time for the built font.
 
 ```sh
-python benchmark.py
+python font/benchmark.py
 ```
 
 | Metric              | Description                                                                                           |
@@ -83,9 +84,8 @@ python benchmark.py
 Start the local development server with Bun.
 
 ```sh
-cd playground
-bun install
-bun run dev
+bun install --cwd playground
+bun run --cwd playground dev
 ```
 
 Open <http://localhost:3000>. It uses your local build in `font/dist/` when available, or falls back to the latest npm release.
