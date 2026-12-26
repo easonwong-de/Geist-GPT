@@ -33,7 +33,7 @@ npm install geist-gpt
 ```
 
 ```js
-import "geist-gpt";
+import "geist-gpt/index.css";
 ```
 
 Or place `GeistGPT-Regular.woff2` next to your CSS:

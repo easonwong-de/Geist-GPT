@@ -14,19 +14,14 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
     for module in (build, benchmark):
         monkeypatch.setattr(module, 'OUTPUT', tmp_path)
         monkeypatch.setattr(module, 'split', split)
-    public = tmp_path / 'public'
-    public.mkdir()
-    monkeypatch.setattr(build, 'PUBLIC', public)
     monkeypatch.setattr(sys, 'argv', ['build.py', '--version', '2.1.3'])
     build.main()
     assert capsys.readouterr().out == ''
 
     path = tmp_path / 'GeistGPT-Regular.ttf'
     woff2 = path.with_suffix('.woff2')
-    assert woff2.read_bytes() == (public / woff2.name).read_bytes()
-    assert not (public / path.name).exists()
     licence = (build.ROOT / 'source/OFL.txt').read_text()
-    assert (tmp_path / 'OFL.txt').read_text() == (public / 'OFL.txt').read_text() == licence
+    assert (tmp_path / 'OFL.txt').read_text() == licence
     with TTFont(path) as desktop, TTFont(woff2) as web:
         with TTFont(build.ROOT / 'source/Geist-Regular.ttf') as original:
             for font in (desktop, web):

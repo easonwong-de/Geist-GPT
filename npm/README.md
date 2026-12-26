@@ -13,7 +13,7 @@ npm install geist-gpt
 Import the stylesheet in your app entry point:
 
 ```js
-import "geist-gpt";
+import "geist-gpt/index.css";
 ```
 
 Then apply the font and enable contextual alternates (`calt`):

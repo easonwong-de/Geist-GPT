@@ -9,7 +9,6 @@ from compiler.corpus import CACHE, completion_frequencies, mine, phrases, ranked
 from compiler.font import POSTSCRIPT_NAME, ROOT, base_font, compile_font, web_font
 
 OUTPUT = ROOT / 'dist'
-PUBLIC = ROOT / 'playground/public'
 
 
 def settings():
@@ -59,12 +58,9 @@ def main():
                   **config['budget'], **config['font'])
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / f'{POSTSCRIPT_NAME}.ttf').write_bytes(data)
-    woff2 = web_font(data)
-    for directory in (OUTPUT, PUBLIC):
-        if directory.is_dir():
-            (directory / f'{POSTSCRIPT_NAME}.woff2').write_bytes(woff2)
-            for name in ('OFL.txt', 'NOTICE.txt'):
-                shutil.copyfile(ROOT / 'source' / name, directory / name)
+    (OUTPUT / f'{POSTSCRIPT_NAME}.woff2').write_bytes(web_font(data))
+    for name in ('OFL.txt', 'NOTICE.txt'):
+        shutil.copyfile(ROOT / 'source' / name, OUTPUT / name)
 
 
 if __name__ == '__main__':
