@@ -73,7 +73,7 @@ export default function Editor() {
 					if (demo) return;
 
 					stop();
-					if (!docChanged && state.selection.main.empty) {
+					if (state.selection.main.empty) {
 						form.dataset.steady = "true";
 						blinkTimer = window.setTimeout(stop, 700);
 					}
