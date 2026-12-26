@@ -33,11 +33,13 @@ jobs:
       - name: Benchmark release
         shell: bash
         run: python benchmark.py | tee "$RUNNER_TEMP/benchmarks.md" "$GITHUB_STEP_SUMMARY"
-      - name: Package font and licence
-        run: zip -j "GeistGPT-v$VERSION.zip" dist/GeistGPT-Regular.ttf dist/GeistGPT-Regular.woff dist/OFL.txt dist/NOTICE.txt
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$VERSION" "GeistGPT-v$VERSION.zip" \
+          gh release create "v$VERSION" \
+            dist/GeistGPT-Regular.ttf \
+            dist/GeistGPT-Regular.woff \
+            dist/OFL.txt \
+            dist/NOTICE.txt \
             --target "$GITHUB_SHA" --title "Geist GPT v$VERSION" --generate-notes --notes-file "$RUNNER_TEMP/benchmarks.md"
