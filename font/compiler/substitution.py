@@ -2,7 +2,11 @@ from itertools import batched
 from string import ascii_lowercase, ascii_uppercase
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from fontTools.otlLib.builder import buildCoverage, buildLookup, buildSingleSubstSubtable
+from fontTools.otlLib.builder import (
+    buildCoverage,
+    buildLookup,
+    buildSingleSubstSubtable,
+)
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables import otTables as ot
 

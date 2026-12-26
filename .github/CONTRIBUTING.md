@@ -22,16 +22,16 @@ Add one phrase per line to [font/source/phrases.txt](font/source/phrases.txt). U
 
 Edit [font/config.toml](font/config.toml) to choose training data, adjust how suggestions appear and set size limits.
 
-| Section        | Setting             | Current value | Effect                                                  |
-| -------------- | ------------------- | ------------- | ------------------------------------------------------- |
-| `[source]`     | `files`             | `[]`          | Additional UTF-8 text files, one sentence per line      |
-| `[font]`       | `opacity`           | `0.5`         | Completion opacity                                      |
-| `[completion]` | `min_context_words` | `0`           | Use 0 to suggest words from the first letter            |
-| `[completion]` | `max_context_words` | `5`           | Maximum preceding words for mining (0–8)                |
-| `[completion]` | `min_frequency`     | `4`           | Minimum occurrences of a mined entry                    |
-| `[completion]` | `min_confidence`    | `0.0`         | Minimum share of matches for the winning completion     |
-| `[budget]`     | `max_gsub_kb`       | `2400`        | Maximum substitution table size in KB                   |
-| `[budget]`     | `max_font_kb`       | `4000`        | Maximum font size in KB                                 |
+| Section        | Setting             | Current value | Effect                                              |
+| -------------- | ------------------- | ------------- | --------------------------------------------------- |
+| `[source]`     | `files`             | `[]`          | Additional UTF-8 text files, one sentence per line  |
+| `[font]`       | `opacity`           | `0.5`         | Completion opacity                                  |
+| `[completion]` | `min_context_words` | `0`           | Use 0 to suggest words from the first letter        |
+| `[completion]` | `max_context_words` | `5`           | Maximum preceding words for mining (0–8)            |
+| `[completion]` | `min_frequency`     | `4`           | Minimum occurrences of a mined entry                |
+| `[completion]` | `min_confidence`    | `0.0`         | Minimum share of matches for the winning completion |
+| `[budget]`     | `max_gsub_kb`       | `2400`        | Maximum substitution table size in KB               |
+| `[budget]`     | `max_font_kb`       | `4000`        | Maximum font size in KB                             |
 
 Rebuild to apply changes.
 

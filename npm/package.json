@@ -1,39 +1,39 @@
 {
-  "name": "geist-gpt",
-  "version": "0.0.0",
-  "description": "Geist GPT is a font that suggests what comes next as you type.",
-  "license": "OFL-1.1",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/easonwong-de/Geist-GPT.git",
-    "directory": "npm"
-  },
-  "homepage": "https://github.com/easonwong-de/Geist-GPT#readme",
-  "bugs": {
-    "url": "https://github.com/easonwong-de/Geist-GPT/issues"
-  },
-  "keywords": [
-    "font",
-    "woff2",
-    "geist",
-    "autocomplete",
-    "opentype",
-    "gsub"
-  ],
-  "style": "./index.css",
-  "exports": {
-    ".": "./index.css",
-    "./index.css": "./index.css",
-    "./GeistGPT-Regular.woff2": "./GeistGPT-Regular.woff2"
-  },
-  "sideEffects": [
-    "*.css"
-  ],
-  "files": [
-    "GeistGPT-Regular.woff2",
-    "index.css",
-    "OFL.txt",
-    "NOTICE.txt",
-    "README.md"
-  ]
+	"name": "geist-gpt",
+	"version": "0.0.0",
+	"description": "Geist GPT is a font that suggests what comes next as you type.",
+	"keywords": [
+		"autocomplete",
+		"font",
+		"geist",
+		"gsub",
+		"opentype",
+		"woff2"
+	],
+	"homepage": "https://github.com/easonwong-de/Geist-GPT#readme",
+	"bugs": {
+		"url": "https://github.com/easonwong-de/Geist-GPT/issues"
+	},
+	"license": "OFL-1.1",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/easonwong-de/Geist-GPT.git",
+		"directory": "npm"
+	},
+	"style": "./index.css",
+	"files": [
+		"GeistGPT-Regular.woff2",
+		"index.css",
+		"OFL.txt",
+		"NOTICE.txt",
+		"README.md"
+	],
+	"sideEffects": [
+		"*.css"
+	],
+	"exports": {
+		".": "./index.css",
+		"./index.css": "./index.css",
+		"./GeistGPT-Regular.woff2": "./GeistGPT-Regular.woff2"
+	}
 }

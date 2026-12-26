@@ -38,7 +38,9 @@ jobs:
       - name: Benchmark release
         working-directory: font
         shell: bash
-        run: python benchmark.py | tee "$RUNNER_TEMP/benchmarks.md" "$GITHUB_STEP_SUMMARY"
+        run:
+          python benchmark.py | tee "$RUNNER_TEMP/benchmarks.md"
+          "$GITHUB_STEP_SUMMARY"
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

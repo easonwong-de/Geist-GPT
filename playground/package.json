@@ -1,24 +1,24 @@
 {
-  "name": "geist-gpt-playground",
-  "private": true,
-  "packageManager": "bun@1.5.0",
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build"
-  },
-  "dependencies": {
-    "@codemirror/commands": "^6.11.2",
-    "@codemirror/state": "^6.7.6",
-    "@codemirror/view": "^6.44.5",
-    "geist-gpt": "^1.1.0",
-    "next": "^16.5.3",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
-    "@types/react-dom": "^19.3.0",
-    "typescript": "^7.1.2"
-  }
+	"name": "geist-gpt-playground",
+	"private": true,
+	"scripts": {
+		"dev": "next dev",
+		"build": "next build"
+	},
+	"dependencies": {
+		"@codemirror/commands": "^6.11.2",
+		"@codemirror/state": "^6.7.6",
+		"@codemirror/view": "^6.44.5",
+		"geist-gpt": "^1.1.0",
+		"next": "^16.5.3",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.12",
+		"@types/react": "^19.3.4",
+		"@types/react-dom": "^19.3.0",
+		"typescript": "^7.1.2"
+	},
+	"packageManager": "bun@1.5.0"
 }

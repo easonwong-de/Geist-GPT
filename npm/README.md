@@ -21,8 +21,8 @@ Then apply the font and enable contextual alternates (`calt`):
 ```css
 textarea,
 [contenteditable="true"] {
-  font-family: "Geist GPT", sans-serif;
-  font-feature-settings: "calt" 1;
+	font-family: "Geist GPT", sans-serif;
+	font-feature-settings: "calt" 1;
 }
 ```
 
