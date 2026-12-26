@@ -2,12 +2,10 @@
 
 import {
 	defaultKeymap,
-	deleteCharBackward,
 	history,
 	historyKeymap,
-	insertNewline,
+	isolateHistory,
 } from "@codemirror/commands";
-import { EditorState } from "@codemirror/state";
 import {
 	drawSelection,
 	EditorView,
@@ -20,164 +18,143 @@ import styles from "./page.module.css";
 
 const initialText = "You are a";
 const stepMs = 80;
+const demoEvent = "input.type.demo";
 
 export default function Editor() {
 	const formRef = useRef<HTMLFormElement>(null);
-	const hostRef = useRef<HTMLDivElement>(null);
 
 	useEffect(() => {
 		const form = formRef.current;
-		const host = hostRef.current;
-		if (!form || !host) return;
+		if (!form) return;
 
-		let timer: number | null = null;
-		let idleTimer: number | null = null;
-		let animating = false;
-
-		const markActive = () => {
-			host.dataset.typing = "true";
-			if (idleTimer !== null) {
-				window.clearTimeout(idleTimer);
-			}
-			idleTimer = window.setTimeout(() => {
-				delete host.dataset.typing;
-				idleTimer = null;
-			}, 700);
-		};
+		let demoTimer: number | undefined;
+		let blinkTimer: number | undefined;
 
 		const stop = () => {
-			animating = false;
-			if (timer !== null) {
-				window.clearTimeout(timer);
-				timer = null;
-			}
-			if (idleTimer !== null) {
-				window.clearTimeout(idleTimer);
-				idleTimer = null;
-			}
+			window.clearInterval(demoTimer);
+			window.clearTimeout(blinkTimer);
+			delete form.dataset.steady;
 		};
 
 		const view = new EditorView({
-			parent: host,
-			state: EditorState.create({
-				doc: "",
-				extensions: [
-					EditorView.lineWrapping,
-					drawSelection({
-						cursorBlinkRate: 1400,
-						drawRangeCursor: false,
-					}),
-					history(),
-					keymap.of([...defaultKeymap, ...historyKeymap]),
-					placeholder("Type here…"),
-					EditorView.contentAttributes.of({
-						"aria-label": "Type to try Geist GPT",
-						spellcheck: "false",
-						autocorrect: "off",
-						autocapitalize: "off",
-						autocomplete: "off",
-					}),
-					EditorView.updateListener.of((update) => {
-						if (update.docChanged && !animating) {
-							stop();
+			parent: form,
+			extensions: [
+				EditorView.lineWrapping,
+				drawSelection({ cursorBlinkRate: 0, drawRangeCursor: false }),
+				history(),
+				keymap.of([...defaultKeymap, ...historyKeymap]),
+				placeholder("Type here…"),
+				EditorView.contentAttributes.of({
+					"aria-label": "Type to try Geist GPT",
+					spellcheck: "false",
+					autocorrect: "off",
+					autocapitalize: "off",
+					autocomplete: "off",
+				}),
+				EditorView.domEventObservers({
+					blur(event, view) {
+						if (!event.relatedTarget) return;
+						const selection = window.getSelection();
+						if (
+							selection &&
+							view.contentDOM.contains(selection.anchorNode)
+						) {
+							selection.removeAllRanges();
 						}
-						if (update.docChanged || update.selectionSet) {
-							markActive();
-						}
-					}),
-				],
-			}),
+					},
+				}),
+				EditorView.updateListener.of((update) => {
+					const { docChanged, selectionSet, transactions, state } =
+						update;
+					if (!docChanged && !selectionSet) return;
+					const demo = transactions.some((tr) =>
+						tr.isUserEvent(demoEvent),
+					);
+					if (demo) return;
+
+					stop();
+					if (!docChanged && state.selection.main.empty) {
+						form.dataset.steady = "true";
+						blinkTimer = window.setTimeout(stop, 700);
+					}
+				}),
+			],
 		});
 
-		const replace = (value: string) => {
+		const replace = (
+			value: string,
+			boundary?: "before" | "after" | "full",
+		) => {
 			view.dispatch({
 				changes: { from: 0, to: view.state.doc.length, insert: value },
 				selection: { anchor: value.length },
+				userEvent: demoEvent,
+				annotations: boundary && isolateHistory.of(boundary),
 			});
 		};
 
 		const play = () => {
 			stop();
 			if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-				replace(initialText);
+				replace(initialText, "full");
 				return;
 			}
-			animating = true;
+
 			let index = 0;
-			replace("");
-			const tick = () => {
-				if (!animating) return;
+			replace("", "before");
+			form.dataset.steady = "true";
+			demoTimer = window.setInterval(() => {
 				index += 1;
-				replace(initialText.slice(0, index));
-				if (index < initialText.length) {
-					timer = window.setTimeout(tick, stepMs);
-				} else {
-					animating = false;
-					timer = null;
-				}
-			};
-			timer = window.setTimeout(tick, stepMs);
+				const done = index === initialText.length;
+				replace(
+					initialText.slice(0, index),
+					done ? "after" : undefined,
+				);
+				if (done) stop();
+			}, stepMs);
 		};
 
 		const onReset = (event: Event) => {
 			event.preventDefault();
+			view.focus();
 			play();
 		};
 
-		const onClear = () => {
+		const onClear = (event: Event) => {
+			event.preventDefault();
 			stop();
-			replace("");
+			replace("", "full");
 			view.focus();
 		};
 
-		const onKeyDown = (event: KeyboardEvent) => {
-			if (
-				view.hasFocus ||
-				event.metaKey ||
-				event.ctrlKey ||
-				event.altKey
-			) {
-				return;
-			}
-			const active = document.activeElement;
-			if (active?.closest("a, button")) {
-				return;
-			}
-			if (event.key.length === 1) {
-				event.preventDefault();
-				view.focus();
-				view.dispatch(view.state.replaceSelection(event.key));
-			} else if (event.key === "Backspace") {
-				event.preventDefault();
-				view.focus();
-				deleteCharBackward(view);
-			} else if (event.key === "Enter") {
-				event.preventDefault();
-				view.focus();
-				insertNewline(view);
-			}
+		const focusIfIdle = () => {
+			if (document.activeElement !== document.body) return;
+			if (document.hasFocus()) view.focus();
+		};
+
+		let focusFrame: number;
+		const scheduleFocus = () => {
+			cancelAnimationFrame(focusFrame);
+			focusFrame = requestAnimationFrame(focusIfIdle);
 		};
 
 		form.addEventListener("reset", onReset);
-		form.addEventListener("geist:clear", onClear);
-		host.addEventListener("pointerdown", markActive);
-		window.addEventListener("keydown", onKeyDown);
-		view.focus();
+		form.addEventListener("submit", onClear);
+		document.addEventListener("focusout", scheduleFocus);
+		window.addEventListener("focus", scheduleFocus);
+		focusIfIdle();
 		play();
 
 		return () => {
 			stop();
+			cancelAnimationFrame(focusFrame);
 			form.removeEventListener("reset", onReset);
-			form.removeEventListener("geist:clear", onClear);
-			window.removeEventListener("keydown", onKeyDown);
-			host.removeEventListener("pointerdown", markActive);
+			form.removeEventListener("submit", onClear);
+			document.removeEventListener("focusout", scheduleFocus);
+			window.removeEventListener("focus", scheduleFocus);
 			view.destroy();
 		};
 	}, []);
 
-	return (
-		<form id="playground" ref={formRef}>
-			<div ref={hostRef} className={styles.editor} />
-		</form>
-	);
+	return <form id="playground" ref={formRef} className={styles.editor} />;
 }

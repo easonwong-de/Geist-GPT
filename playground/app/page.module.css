@@ -126,8 +126,8 @@
 	padding: clamp(24px, 9dvh, 108px) var(--gutter) 16px;
 }
 
-.main form,
 .editor {
+	--selection: color-mix(in srgb, var(--accent) 28%, transparent);
 	position: relative;
 	height: 100%;
 	width: 100%;
@@ -154,11 +154,7 @@
 	font-feature-settings: "calt" 1;
 }
 
-.editor :global(.cm-content) {
-	padding: 0;
-	caret-color: transparent;
-}
-
+.editor :global(.cm-content),
 .editor :global(.cm-line) {
 	padding: 0;
 }
@@ -167,23 +163,7 @@
 	color: var(--muted);
 }
 
-.editor :global(.cm-editor .cm-cursorLayer) {
-	display: block !important;
-	pointer-events: none;
-	animation: blink 1.4s ease-in-out infinite !important;
-}
-
-.page:has(a:focus, button:focus) .editor :global(.cm-editor .cm-cursorLayer) {
-	display: none !important;
-}
-
-.editor[data-typing="true"] :global(.cm-editor .cm-cursorLayer) {
-	animation: none !important;
-	opacity: 1 !important;
-}
-
 .editor :global(.cm-editor .cm-cursor-primary) {
-	display: block;
 	border-left: none;
 	width: 0.06em;
 	margin-left: -0.03em;
@@ -191,13 +171,19 @@
 	background: var(--accent);
 }
 
-.editor :global(.cm-editor .cm-selectionBackground) {
-	background: color-mix(in srgb, var(--accent) 28%, transparent) !important;
+@media (prefers-reduced-motion: no-preference) {
+	.editor:not([data-steady]) :global(.cm-cursor-primary) {
+		animation: blink 1.4s ease-in-out infinite;
+	}
+}
+
+.editor :global(.cm-selectionBackground) {
+	background-color: var(--selection) !important;
 	border-radius: 0.08em;
 }
 
-.editor :global(.cm-content ::selection) {
-	background: transparent;
+.editor :global(.cm-line)::selection {
+	background-color: var(--selection);
 }
 
 @keyframes blink {
@@ -211,12 +197,6 @@
 	}
 	100% {
 		opacity: 1;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.editor :global(.cm-editor .cm-cursorLayer) {
-		animation: none !important;
 	}
 }
 

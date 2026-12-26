@@ -1,4 +1,3 @@
-import ClearButton from "./ClearButton";
 import Editor from "./Editor";
 
 import styles from "./page.module.css";
@@ -65,7 +64,13 @@ export default function Playground() {
 					</a>
 				</span>
 				<div className={styles.actions}>
-					<ClearButton />
+					<button form="playground" type="submit">
+						<span
+							className={`${styles.icon} ${styles.clearIcon}`}
+							aria-hidden="true"
+						/>
+						Clear
+					</button>
 					<button form="playground" type="reset">
 						<span
 							className={`${styles.icon} ${styles.resetIcon}`}
