@@ -44,7 +44,7 @@ python font/build.py
 Run the test suite.
 
 ```sh
-PYTHONPATH=font python -m pytest font -q
+python -m pytest font -q
 ```
 
 Test suggestion visibility and caret position in a browser.
