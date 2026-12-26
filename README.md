@@ -40,8 +40,8 @@ Or place `GeistGPT-Regular.woff2` next to your CSS:
 
 ```css
 @font-face {
-	font-family: "Geist GPT";
-	src: url("./GeistGPT-Regular.woff2") format("woff2");
+  font-family: "Geist GPT";
+  src: url("./GeistGPT-Regular.woff2") format("woff2");
 }
 ```
 
@@ -50,8 +50,8 @@ Then enable contextual alternates (`calt`):
 ```css
 textarea,
 [contenteditable="true"] {
-	font-family: "Geist GPT", sans-serif;
-	font-feature-settings: "calt" 1;
+  font-family: "Geist GPT", sans-serif;
+  font-feature-settings: "calt" 1;
 }
 ```
 
@@ -72,5 +72,5 @@ Geist GPT is an independent project and is not affiliated with Vercel or OpenAI.
 ## Licences
 
 - Compiler, build scripts, tests and playground code — [MIT](LICENSE)
-- Geist Regular and Geist GPT fonts — [SIL Open Font License 1.1](source/OFL.txt)
-- Taskmaster-1 data — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Data credits](source/NOTICE.txt)
+- Geist Regular and Geist GPT fonts — [SIL Open Font License 1.1](font/source/OFL.txt)
+- Taskmaster-1 data — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Data credits](font/source/NOTICE.txt)

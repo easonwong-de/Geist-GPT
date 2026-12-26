@@ -9,11 +9,13 @@ from fontTools.ttLib.tables import otTables as ot
 
 def mark_initials(font, groups):
     letters = [g for c in ascii_lowercase for g in groups[c]]
-    marked = ['initial.' + g for g in letters]
+    marked = ["initial." + g for g in letters]
     for name in marked:
-        font['glyf'][name] = TTGlyphPen(None).glyph()
-        font['hmtx'][name] = 0, 0
-    addOpenTypeFeaturesFromString(font, f"""
+        font["glyf"][name] = TTGlyphPen(None).glyph()
+        font["hmtx"][name] = 0, 0
+    addOpenTypeFeaturesFromString(
+        font,
+        f"""
         languagesystem DFLT dflt;
         languagesystem latn dflt;
         @letter = [{" ".join(letters)}];
@@ -29,12 +31,15 @@ def mark_initials(font, groups):
                 sub @initial by @letter;
             }} Restore;
         }} calt;
-    """, tables=['GSUB'])
+    """,
+        tables=["GSUB"],
+    )
 
 
 def tokens(prefix):
-    return [c.upper() if i == 0 or prefix[i-1] == ' ' else c
-            for i, c in enumerate(prefix)]
+    return [
+        c.upper() if i == 0 or prefix[i - 1] == " " else c for i, c in enumerate(prefix)
+    ]
 
 
 def rule(backtrack, lookup=None, lookahead=()):
@@ -56,9 +61,9 @@ def table(rows, classes, groups, codes, glyph_map, before_space):
     sub.Format = 2
     sub.InputClassDef = sub.BacktrackClassDef = classes
     sub.LookAheadClassDef = ot.ClassDef()
-    sub.LookAheadClassDef.classDefs = {'linebreak': 2}
+    sub.LookAheadClassDef.classDefs = {"linebreak": 2}
     if before_space:
-        sub.LookAheadClassDef.classDefs.update(dict.fromkeys(groups[' '], 1))
+        sub.LookAheadClassDef.classDefs.update(dict.fromkeys(groups[" "], 1))
         guards = [(0,), (1, 0), (1, 1)]
         lookahead = (1,)
     else:
@@ -74,35 +79,37 @@ def table(rows, classes, groups, codes, glyph_map, before_space):
             rules.ChainSubClassRule = [rule([], lookahead=guard) for guard in guards]
             sub.ChainSubClassSet[index] = rules
         backtrack = [codes[c] for c in reversed(pattern[:-1])]
-        sub.ChainSubClassSet[index].ChainSubClassRule.append(rule(backtrack, lookup, lookahead))
+        sub.ChainSubClassSet[index].ChainSubClassRule.append(
+            rule(backtrack, lookup, lookahead)
+        )
     sub.Coverage = buildCoverage(covered, glyph_map)
     return sub
 
 
 def substitute(font, states):
-    font['glyf']['linebreak'] = TTGlyphPen(None).glyph()
-    font['hmtx']['linebreak'] = 0, 0
-    for subtable in font['cmap'].tables:
+    font["glyf"]["linebreak"] = TTGlyphPen(None).glyph()
+    font["hmtx"]["linebreak"] = 0, 0
+    for subtable in font["cmap"].tables:
         if subtable.isUnicode():
-            subtable.cmap.update(dict.fromkeys((10, 13, 0x2028, 0x2029), 'linebreak'))
+            subtable.cmap.update(dict.fromkeys((10, 13, 0x2028, 0x2029), "linebreak"))
     cmap = font.getBestCmap()
     groups = {c: [c, c.upper()] for c in ascii_lowercase}
     mark_initials(font, groups)
     for c in ascii_lowercase:
-        groups[c.upper()] = ['initial.' + g for g in groups[c]]
-    groups[' '] = sorted({cmap[32], cmap[160]})
-    groups["'"] = ['quotesingle', 'quoteright']
+        groups[c.upper()] = ["initial." + g for g in groups[c]]
+    groups[" "] = sorted({cmap[32], cmap[160]})
+    groups["'"] = ["quotesingle", "quoteright"]
     codes = {c: i for i, c in enumerate(groups, 1)}
     classes = ot.ClassDef()
     classes.classDefs = {g: codes[c] for c in groups for g in groups[c]}
-    gsub = font['GSUB'].table
+    gsub = font["GSUB"].table
     lookups = gsub.LookupList.Lookup
     first_action = len(lookups)
     actions = {}
     rows = {True: [], False: []}
     for prefix, tail in sorted(states.items(), key=lambda pair: -len(pair[0])):
-        before_space = prefix.endswith(' ')
-        pattern = tokens(prefix.removesuffix(' '))
+        before_space = prefix.endswith(" ")
+        pattern = tokens(prefix.removesuffix(" "))
         last = pattern[-1]
         by_tail = actions.setdefault(last, {})
         if tail not in by_tail:
@@ -110,18 +117,21 @@ def substitute(font, states):
             if index == len(lookups):
                 sub = ot.MultipleSubst()
                 sub.mapping = {}
-                lookups.append(buildLookup([sub], table='GSUB'))
+                lookups.append(buildLookup([sub], table="GSUB"))
             by_tail[tail] = index
             mapping = lookups[index].SubTable[0].mapping
             for glyph in groups[last]:
-                mapping[glyph] = [glyph, 'preview.' + tail.replace(' ', '_')]
+                mapping[glyph] = [glyph, "preview." + tail.replace(" ", "_")]
         index = by_tail[tail]
         rows[before_space].append((pattern, index))
     glyph_map = font.getReverseGlyphMap(rebuild=True)
-    tables = [table(batch, classes, groups, codes, glyph_map, before_space)
-              for before_space in (True, False) for batch in batched(rows[before_space], 256)]
+    tables = [
+        table(batch, classes, groups, codes, glyph_map, before_space)
+        for before_space in (True, False)
+        for batch in batched(rows[before_space], 256)
+    ]
     feature = gsub.FeatureList.FeatureRecord[0].Feature
     restore = feature.LookupListIndex[-1]
     feature.LookupListIndex.append(len(lookups))
     lookups.append(lookups[restore])
-    lookups[restore] = buildLookup(tables, table='GSUB', extension=True)
+    lookups[restore] = buildLookup(tables, table="GSUB", extension=True)

@@ -14,7 +14,10 @@ export default function ClearButton() {
         textarea.focus();
       }}
     >
-      <span className={`${styles.icon} ${styles.clearIcon}`} aria-hidden="true" />
+      <span
+        className={`${styles.icon} ${styles.clearIcon}`}
+        aria-hidden="true"
+      />
       Clear
     </button>
   );

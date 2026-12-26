@@ -8,11 +8,11 @@ from fontTools.ttLib import TTFont
 from compiler.corpus import CACHE, completion_frequencies, mine, phrases, ranked, split
 from compiler.font import POSTSCRIPT_NAME, ROOT, base_font, compile_font, web_font
 
-OUTPUT = ROOT / 'dist'
+OUTPUT = ROOT / "dist"
 
 
 def settings():
-    return tomllib.loads((ROOT / 'config.toml').read_text())
+    return tomllib.loads((ROOT / "config.toml").read_text())
 
 
 def sizes(data):
@@ -22,9 +22,9 @@ def sizes(data):
 
 def fit(base, rules, max_gsub_kb, max_font_kb, **options):
     if max_gsub_kb < 0 or len(base) > max_font_kb * 1000:
-        raise ValueError(f'Invalid limits. The base font needs {len(base)} bytes.')
-    if not 0 < options.get('opacity', 0.5) <= 1:
-        raise ValueError('Opacity must be greater than zero and at most one')
+        raise ValueError(f"Invalid limits. The base font needs {len(base)} bytes.")
+    if not 0 < options.get("opacity", 0.5) <= 1:
+        raise ValueError("Opacity must be greater than zero and at most one")
     ordered = list(rules.items())
     best = base
     low, high = 0, len(ordered)
@@ -32,7 +32,10 @@ def fit(base, rules, max_gsub_kb, max_font_kb, **options):
     expanding = True
     while low < high:
         data = compile_font(base, dict(ordered[:count]), **options)
-        if len(data) <= max_font_kb * 1000 and sizes(data).get('GSUB', 0) <= max_gsub_kb * 1000:
+        if (
+            len(data) <= max_font_kb * 1000
+            and sizes(data).get("GSUB", 0) <= max_gsub_kb * 1000
+        ):
             best, low = data, count
         else:
             high = count - 1
@@ -43,25 +46,28 @@ def fit(base, rules, max_gsub_kb, max_font_kb, **options):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--version', default='1.0.0', help='Release version, e.g. 1.2.3')
+    parser.add_argument(
+        "--version", default="1.0.0", help="Release version, e.g. 1.2.3"
+    )
     args = parser.parse_args()
     try:
         base = base_font(args.version)
     except ValueError as error:
         parser.error(str(error))
     config = settings()
-    train, _ = split(CACHE, **config['source'])
+    train, _ = split(CACHE, **config["source"])
     preferred = phrases()
-    rules = ranked(mine(train, **config['completion']), preferred)
+    rules = ranked(mine(train, **config["completion"]), preferred)
     frequencies = completion_frequencies(train, rules)
-    data, _ = fit(base, rules, frequencies=frequencies,
-                  **config['budget'], **config['font'])
+    data, _ = fit(
+        base, rules, frequencies=frequencies, **config["budget"], **config["font"]
+    )
     OUTPUT.mkdir(exist_ok=True)
-    (OUTPUT / f'{POSTSCRIPT_NAME}.ttf').write_bytes(data)
-    (OUTPUT / f'{POSTSCRIPT_NAME}.woff2').write_bytes(web_font(data))
-    for name in ('OFL.txt', 'NOTICE.txt'):
-        shutil.copyfile(ROOT / 'source' / name, OUTPUT / name)
+    (OUTPUT / f"{POSTSCRIPT_NAME}.ttf").write_bytes(data)
+    (OUTPUT / f"{POSTSCRIPT_NAME}.woff2").write_bytes(web_font(data))
+    for name in ("OFL.txt", "NOTICE.txt"):
+        shutil.copyfile(ROOT / "source" / name, OUTPUT / name)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

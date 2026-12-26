@@ -6,19 +6,20 @@
 Set up a virtual environment and build the font.
 
 ```sh
+cd font
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python build.py
 ```
 
-Find both fonts (TTF and WOFF2), the licence and credits in `dist/`.
+Find both fonts (TTF and WOFF2), the licence and credits in `font/dist/`.
 
 ## Customise
 
-Add one phrase per line to [source/phrases.txt](source/phrases.txt). Use 1–8 words followed by the word you want the font to suggest.
+Add one phrase per line to [font/source/phrases.txt](font/source/phrases.txt). Use 1–8 words followed by the word you want the font to suggest.
 
-Edit [config.toml](config.toml) to choose training data, adjust how suggestions appear and set size limits.
+Edit [font/config.toml](font/config.toml) to choose training data, adjust how suggestions appear and set size limits.
 
 | Section        | Setting             | Current value | Effect                                                  |
 | -------------- | ------------------- | ------------- | ------------------------------------------------------- |
@@ -66,14 +67,14 @@ Measure font and GSUB sizes, precision, coverage and shaping time for the built 
 python benchmark.py
 ```
 
-| Metric              | Description                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------ |
-| GSUB/TTF size       | OpenType `GSUB` table size and total size of `GeistGPT-Regular.ttf` in KB                              |
-| WOFF2 size          | Total size of `GeistGPT-Regular.woff2` in KB                                                           |
-| Precision           | Share of shown next-word suggestions that match the expected word                                      |
-| Coverage            | Share of evaluated word boundaries where a suggestion is shown                                         |
-| Median shaping time | Median HarfBuzz shaping time across 200 runs on a 256-character string (after 10 warm-up runs), in µs  |
-| Evaluation samples  | Number of held-out sentences used to compute precision and coverage                                    |
+| Metric              | Description                                                                                           |
+| ------------------- | ----------------------------------------------------------------------------------------------------- |
+| GSUB/TTF size       | OpenType `GSUB` table size and total size of `GeistGPT-Regular.ttf` in KB                             |
+| WOFF2 size          | Total size of `GeistGPT-Regular.woff2` in KB                                                          |
+| Precision           | Share of shown next-word suggestions that match the expected word                                     |
+| Coverage            | Share of evaluated word boundaries where a suggestion is shown                                        |
+| Median shaping time | Median HarfBuzz shaping time across 200 runs on a 256-character string (after 10 warm-up runs), in µs |
+| Evaluation samples  | Number of held-out sentences used to compute precision and coverage                                   |
 
 ## Playground
 

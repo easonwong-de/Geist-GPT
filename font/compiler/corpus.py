@@ -7,42 +7,44 @@ from urllib.request import urlopen
 
 from compiler.font import ROOT
 
-URL = 'https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2'
-CACHE = ROOT / '.cache/eng.tsv.bz2'
-DIALOGUE = ROOT / '.cache/woz-dialogs.json'
-DIALOGUE_URL = ('https://raw.githubusercontent.com/google-research-datasets/Taskmaster/'
-                'd92cb6af3005f1dc09c39e75e7daf4a04905e00b/TM-1-2019/woz-dialogs.json')
-DIALOGUE_SHA256 = 'cd3bc4e968487315d412c044d30af2bf0a4b33c3ef8b74c589f1e1fa832bf72f'
-PHRASES = ROOT / 'source/phrases.txt'
+URL = "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2"
+CACHE = ROOT / ".cache/eng.tsv.bz2"
+DIALOGUE = ROOT / ".cache/woz-dialogs.json"
+DIALOGUE_URL = (
+    "https://raw.githubusercontent.com/google-research-datasets/Taskmaster/"
+    "d92cb6af3005f1dc09c39e75e7daf4a04905e00b/TM-1-2019/woz-dialogs.json"
+)
+DIALOGUE_SHA256 = "cd3bc4e968487315d412c044d30af2bf0a4b33c3ef8b74c589f1e1fa832bf72f"
+PHRASES = ROOT / "source/phrases.txt"
 WORD = r"[a-z]+(?:'[a-z]+)*"
-RUN = re.compile(rf'(?<![\w\x27]){WORD}(?: {WORD})*(?![\w\x27])', re.I | re.ASCII)
+RUN = re.compile(rf"(?<![\w\x27]){WORD}(?: {WORD})*(?![\w\x27])", re.I | re.ASCII)
 
 
 def phrases(path=PHRASES):
     rules = {}
-    for number, line in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
-        entry = ' '.join(line.lower().replace('’', "'").split())
+    for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        entry = " ".join(line.lower().replace("’", "'").split())
         if not entry:
             continue
-        if not re.fullmatch(rf'(?:{WORD} ){{1,8}}[a-z]{{1,16}}', entry):
-            raise ValueError(f'{path}:{number}: invalid phrase {entry!r}')
-        context, word = entry.rsplit(' ', 1)
+        if not re.fullmatch(rf"(?:{WORD} ){{1,8}}[a-z]{{1,16}}", entry):
+            raise ValueError(f"{path}:{number}: invalid phrase {entry!r}")
+        context, word = entry.rsplit(" ", 1)
         if context in rules:
-            raise ValueError(f'{path}:{number}: duplicate context {context!r}')
+            raise ValueError(f"{path}:{number}: duplicate context {context!r}")
         rules[context] = word
     return rules
 
 
 def dialogue_turns(dialogues):
     for dialogue in dialogues:
-        for turn in dialogue['utterances']:
-            if turn['speaker'] != 'USER':
+        for turn in dialogue["utterances"]:
+            if turn["speaker"] != "USER":
                 continue
-            text = list(turn['text'])
-            for segment in turn.get('segments', []):
-                start, end = segment['start_index'], segment['end_index']
-                text[start:end] = '.' * (end - start)
-            for part in re.split(r'\.+', ''.join(text)):
+            text = list(turn["text"])
+            for segment in turn.get("segments", []):
+                start, end = segment["start_index"], segment["end_index"]
+                text[start:end] = "." * (end - start)
+            for part in re.split(r"\.+", "".join(text)):
                 if part.strip():
                     yield part.strip()
 
@@ -54,7 +56,7 @@ def taskmaster():
         with urlopen(DIALOGUE_URL, timeout=90) as response:
             data = response.read()
     if sha256(data).hexdigest() != DIALOGUE_SHA256:
-        raise ValueError(f'Unexpected Taskmaster-1 checksum for {DIALOGUE}')
+        raise ValueError(f"Unexpected Taskmaster-1 checksum for {DIALOGUE}")
     if not DIALOGUE.exists():
         DIALOGUE.parent.mkdir(exist_ok=True)
         DIALOGUE.write_bytes(data)
@@ -68,22 +70,22 @@ def sentences_from(path, files):
             data = response.read()
         bz2.decompress(data)
         path.write_bytes(data)
-    with bz2.open(path, 'rt', encoding='utf-8') as rows:
+    with bz2.open(path, "rt", encoding="utf-8") as rows:
         for row in rows:
-            _, language, text, *_ = row.split('\t')
-            if language == 'eng':
+            _, language, text, *_ = row.split("\t")
+            if language == "eng":
                 yield text
     yield from taskmaster()
     for name in files:
-        with (ROOT / name).open(encoding='utf-8') as rows:
+        with (ROOT / name).open(encoding="utf-8") as rows:
             yield from rows
 
 
 def split(path, files=()):
     sentences = {}
     for line in sentences_from(path, files):
-        text = ' '.join(line.replace('’', "'").split())
-        key = text.lower().rstrip('.!?')
+        text = " ".join(line.replace("’", "'").split())
+        key = text.lower().rstrip(".!?")
         if key:
             sentences.setdefault(key, text)
     train, test = [], []
@@ -93,21 +95,23 @@ def split(path, files=()):
     return train, test
 
 
-def mine(sentences, min_context_words, max_context_words, min_frequency, min_confidence):
+def mine(
+    sentences, min_context_words, max_context_words, min_frequency, min_confidence
+):
     if not 1 <= min_context_words <= max_context_words <= 8:
-        raise ValueError('Choose a context length between 1 and 8 words')
+        raise ValueError("Choose a context length between 1 and 8 words")
     if min_frequency < 1 or not 0 <= min_confidence <= 1:
-        raise ValueError('Invalid frequency or confidence')
+        raise ValueError("Invalid frequency or confidence")
     counts = defaultdict(Counter)
     for text in sentences:
         for run in RUN.findall(text):
             words = run.split()
             for end in range(min_context_words, len(words) + 1):
-                word = words[end] if end < len(words) else ''
-                if not re.fullmatch('[a-z]{1,16}', word):
-                    word = ''
+                word = words[end] if end < len(words) else ""
+                if not re.fullmatch("[a-z]{1,16}", word):
+                    word = ""
                 for size in range(min_context_words, min(end, max_context_words) + 1):
-                    context = ' '.join(words[end-size:end]).lower()
+                    context = " ".join(words[end - size : end]).lower()
                     if len(context) <= 48:
                         counts[context][word] += 1
     candidates = []
@@ -120,8 +124,8 @@ def mine(sentences, min_context_words, max_context_words, min_frequency, min_con
 
 
 def completion_frequencies(sentences, rules):
-    entries = {context + ' ' + word for context, word in rules.items()}
-    lengths = sorted({entry.count(' ') + 1 for entry in entries})
+    entries = {context + " " + word for context, word in rules.items()}
+    lengths = sorted({entry.count(" ") + 1 for entry in entries})
     frequencies = Counter()
     for sentence in sentences:
         for run in RUN.findall(sentence.lower()):
@@ -130,7 +134,7 @@ def completion_frequencies(sentences, rules):
                 if size > len(words):
                     break
                 for start in range(len(words) - size + 1):
-                    entry = ' '.join(words[start:start + size])
+                    entry = " ".join(words[start : start + size])
                     if entry in entries:
                         frequencies[entry] += 1
     return frequencies
@@ -145,8 +149,14 @@ def ranked(candidates, preferred=None):
         if context in preferred:
             continue
         words = context.split()
-        fallback = next((predictions[suffix] for i in range(1, len(words))
-                         if (suffix := ' '.join(words[i:])) in predictions), None)
+        fallback = next(
+            (
+                predictions[suffix]
+                for i in range(1, len(words))
+                if (suffix := " ".join(words[i:])) in predictions
+            ),
+            None,
+        )
         if fallback == word:
             continue
         cost = (len(context) * 4 + 56) * (len(word) + 1)
