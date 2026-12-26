@@ -8,11 +8,19 @@ const localFont = path.resolve(
 );
 const useLocalFont =
   process.env.NODE_ENV === "development" && fs.existsSync(localFont);
+const npmFontVersion = JSON.parse(
+  fs.readFileSync(
+    path.resolve(__dirname, "node_modules/geist-gpt/package.json"),
+    "utf8",
+  ),
+).version;
+const fontVersion = useLocalFont ? "local build" : `v${npmFontVersion}`;
 
 const config: NextConfig = {
   output: "export",
   agentRules: false,
   experimental: { agentUpgrade: false },
+  env: { NEXT_PUBLIC_FONT_VERSION: fontVersion },
   turbopack: {
     root: path.resolve(__dirname, ".."),
     resolveAlias: useLocalFont

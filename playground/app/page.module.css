@@ -49,6 +49,14 @@
   letter-spacing: -0.04em;
 }
 
+.version {
+  margin-left: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
 .header nav,
 .actions {
   gap: 24px;

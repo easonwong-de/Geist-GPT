@@ -7,7 +7,12 @@ export default function Playground() {
   return (
     <>
       <header className={styles.header}>
-        <h1>Geist GPT</h1>
+        <h1>
+          Geist GPT{" "}
+          <span className={styles.version}>
+            {process.env.NEXT_PUBLIC_FONT_VERSION}
+          </span>
+        </h1>
         <nav>
           <a
             target="_blank"
