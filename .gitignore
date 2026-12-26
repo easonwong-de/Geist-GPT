@@ -438,3 +438,8 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/windows,macos,linux,python,node,nextjs,visualstudiocode
+
+# Copied npm package release assets
+/npm/GeistGPT-Regular.woff2
+/npm/OFL.txt
+/npm/NOTICE.txt

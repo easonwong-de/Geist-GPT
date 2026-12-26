@@ -6,14 +6,13 @@
 
 <p align="center">
   <a href="https://easonwong.de/geist-gpt">Try it</a> ·
-  <a href="https://github.com/easonwong-de/Geist-GPT/releases/latest">Download</a>
+  <a href="https://github.com/easonwong-de/Geist-GPT/releases/latest/download/GeistGPT-Regular.ttf">Download TTF</a> ·
+  <a href="https://github.com/easonwong-de/Geist-GPT/releases/latest/download/GeistGPT-Regular.woff2">Download WOFF2</a>
 </p>
 
 <img src=".github/hero.svg" width="100%" alt="The font suggests “you are absolutely right” after “you are a”.">
 
 ## Installation
-
-Download the fonts from the [latest release](https://github.com/easonwong-de/Geist-GPT/releases/latest) or [build from source](.github/CONTRIBUTING.md#build).
 
 ### Desktop
 
@@ -25,25 +24,40 @@ brew install --cask easonwong-de/tap/font-geist-gpt
 
 Or install `GeistGPT-Regular.ttf` manually, then select **Geist GPT** in your text editor.
 
-> [!TIP]
-> Use an editor that supports COLR v1 and enable contextual alternates (`calt`).
-
 ### Web
 
-Place `GeistGPT-Regular.woff2` next to your CSS:
+Install via npm:
+
+```sh
+npm install geist-gpt
+```
+
+```js
+import "geist-gpt";
+```
+
+Or place `GeistGPT-Regular.woff2` next to your CSS:
 
 ```css
 @font-face {
 	font-family: "Geist GPT";
 	src: url("./GeistGPT-Regular.woff2") format("woff2");
 }
+```
 
+Then enable contextual alternates (`calt`):
+
+```css
 textarea,
 [contenteditable="true"] {
 	font-family: "Geist GPT", sans-serif;
 	font-feature-settings: "calt" 1;
 }
 ```
+
+### Build
+
+To build or customise the font yourself, see [CONTRIBUTING.md](.github/CONTRIBUTING.md#build).
 
 ## How it works
 

@@ -10,6 +10,7 @@ on:
 
 permissions:
   contents: write
+  id-token: write
 
 concurrency: release-font
 
@@ -43,3 +44,13 @@ jobs:
             dist/OFL.txt \
             dist/NOTICE.txt \
             --target "$GITHUB_SHA" --title "Geist GPT v$VERSION" --generate-notes --notes-file "$RUNNER_TEMP/benchmarks.md"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      - name: Publish npm package
+        working-directory: npm
+        run: |
+          cp ../dist/GeistGPT-Regular.woff2 ../dist/OFL.txt ../dist/NOTICE.txt .
+          npm version "$VERSION" --no-git-tag-version --allow-same-version
+          npm publish --provenance --access public
