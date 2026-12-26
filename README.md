@@ -13,11 +13,24 @@
 
 ## Installation
 
-Download the font from the [latest release](https://github.com/easonwong-de/Geist-GPT/releases/latest) or [build from source](.github/CONTRIBUTING.md#build).
+Download the fonts from the [latest release](https://github.com/easonwong-de/Geist-GPT/releases/latest) or [build from source](.github/CONTRIBUTING.md#build).
+
+### Desktop
+
+Install via Homebrew on macOS:
+
+```sh
+brew install --cask easonwong-de/tap/font-geist-gpt
+```
+
+Or install `GeistGPT-Regular.ttf` manually, then select **Geist GPT** in your text editor.
+
+> [!TIP]
+> Use an editor that supports COLR v1 and enable contextual alternates (`calt`).
 
 ### Web
 
-Copy `GeistGPT-Regular.woff` next to your CSS.
+Place `GeistGPT-Regular.woff` next to your CSS:
 
 ```css
 @font-face {
@@ -31,13 +44,6 @@ textarea,
 	font-feature-settings: "calt" 1;
 }
 ```
-
-### Desktop
-
-Install `GeistGPT-Regular.ttf` and select **Geist GPT** in your text editor.
-
-> [!TIP]
-> Use an editor that supports COLR v1 and enable contextual alternates (`calt`).
 
 ## How it works
 
