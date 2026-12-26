@@ -59,7 +59,7 @@ if __name__ == '__main__':
     with sync_playwright() as playwright:
         for engine in ('chromium', 'firefox', 'webkit'):
             with getattr(playwright, engine).launch() as browser:
-                for ext in ('ttf', 'woff'):
+                for ext in ('ttf', 'woff2'):
                     data = (root / f'dist/GeistGPT-Regular.{ext}').read_bytes()
                     font = f'data:font/{ext};base64,{base64.b64encode(data).decode()}'
                     for width in (390, 1280):

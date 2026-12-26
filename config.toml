@@ -11,5 +11,5 @@ min_frequency = 4
 min_confidence = 0.65
 
 [budget]
-max_gsub_kib = 1024
-max_font_kib = 2048
+max_gsub_kb = 1050
+max_font_kb = 2100

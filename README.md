@@ -30,12 +30,12 @@ Or install `GeistGPT-Regular.ttf` manually, then select **Geist GPT** in your te
 
 ### Web
 
-Place `GeistGPT-Regular.woff` next to your CSS:
+Place `GeistGPT-Regular.woff2` next to your CSS:
 
 ```css
 @font-face {
 	font-family: "Geist GPT";
-	src: url("./GeistGPT-Regular.woff") format("woff");
+	src: url("./GeistGPT-Regular.woff2") format("woff2");
 }
 
 textarea,

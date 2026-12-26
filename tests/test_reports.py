@@ -22,12 +22,12 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
     assert capsys.readouterr().out == ''
 
     path = tmp_path / 'GeistGPT-Regular.ttf'
-    woff = path.with_suffix('.woff')
-    assert woff.read_bytes() == (public / woff.name).read_bytes()
+    woff2 = path.with_suffix('.woff2')
+    assert woff2.read_bytes() == (public / woff2.name).read_bytes()
     assert not (public / path.name).exists()
     licence = (build.ROOT / 'source/OFL.txt').read_text()
     assert (tmp_path / 'OFL.txt').read_text() == (public / 'OFL.txt').read_text() == licence
-    with TTFont(path) as desktop, TTFont(woff) as web:
+    with TTFont(path) as desktop, TTFont(woff2) as web:
         with TTFont(build.ROOT / 'source/Geist-Regular.ttf') as original:
             for font in (desktop, web):
                 names = font['name']
@@ -35,7 +35,7 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
                 assert licence.startswith(names.getDebugName(0))
                 for key in (13, 14):
                     assert names.getDebugName(key) == original['name'].getDebugName(key)
-        assert web.flavor == 'woff'
+        assert web.flavor == 'woff2'
         assert desktop['COLR'].version == 1
         assert web['COLR'].version == 0
         assert web['head'].fontRevision == desktop['head'].fontRevision
@@ -48,8 +48,8 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
     assert rows[:2] == ['| Metric | Value |', '| --- | ---: |']
     assert len(rows) == 10
     assert all(row.startswith('| ') and row.endswith(' |') and row.count('|') == 3 for row in rows[:8])
-    assert rows[2].startswith('| GSUB/TTF size | ') and rows[2].endswith(f' / {len(data) / 1024:,.1f} KiB |')
-    assert rows[3].startswith('| GSUB/WOFF size | ') and rows[3].endswith(f' / {woff.stat().st_size / 1024:,.1f} KiB |')
+    assert rows[2].startswith('| GSUB/TTF size | ') and rows[2].endswith(f' / {len(data) / 1000:,.1f} KB |')
+    assert rows[3] == f'| WOFF2 size | {woff2.stat().st_size / 1000:,.1f} KB |'
     assert rows[4].startswith('| Precision | ')
     assert rows[5].startswith('| Coverage | ')
     assert rows[6].startswith('| Median shaping time | ')

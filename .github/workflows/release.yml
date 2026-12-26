@@ -39,7 +39,7 @@ jobs:
         run: |
           gh release create "v$VERSION" \
             dist/GeistGPT-Regular.ttf \
-            dist/GeistGPT-Regular.woff \
+            dist/GeistGPT-Regular.woff2 \
             dist/OFL.txt \
             dist/NOTICE.txt \
             --target "$GITHUB_SHA" --title "Geist GPT v$VERSION" --generate-notes --notes-file "$RUNNER_TEMP/benchmarks.md"

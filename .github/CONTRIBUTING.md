@@ -12,7 +12,7 @@ python -m pip install -r requirements.txt
 python build.py
 ```
 
-Find both fonts (TTF and WOFF), the licence and credits in `dist/`. The build also updates the WOFF, licence and credits in `playground/public/`.
+Find both fonts (TTF and WOFF2), the licence and credits in `dist/`. The build also updates the WOFF2, licence and credits in `playground/public/`.
 
 ## Customise
 
@@ -28,8 +28,8 @@ Edit [config.toml](config.toml) to choose training data, adjust how suggestions 
 | `[completion]` | `max_context_words` | `5`           | Maximum context length for mining (1–8 words)           |
 | `[completion]` | `min_frequency`     | `4`           | Minimum occurrences of a mined entry                    |
 | `[completion]` | `min_confidence`    | `0.65`        | Minimum share of times a mined word follows its context |
-| `[budget]`     | `max_gsub_kib`      | `1024`        | Maximum substitution table size in KiB                  |
-| `[budget]`     | `max_font_kib`      | `2048`        | Maximum font size in KiB                                |
+| `[budget]`     | `max_gsub_kb`       | `1050`        | Maximum substitution table size in KB                   |
+| `[budget]`     | `max_font_kb`       | `2100`        | Maximum font size in KB                                 |
 
 Rebuild to apply changes.
 
@@ -68,8 +68,8 @@ python benchmark.py
 
 | Metric              | Description                                                                                            |
 | ------------------- | ------------------------------------------------------------------------------------------------------ |
-| GSUB/TTF size       | OpenType `GSUB` table size and total size of `GeistGPT-Regular.ttf` in KiB                             |
-| GSUB/WOFF size      | Compressed `GSUB` table size and total size of `GeistGPT-Regular.woff` in KiB                          |
+| GSUB/TTF size       | OpenType `GSUB` table size and total size of `GeistGPT-Regular.ttf` in KB                              |
+| WOFF2 size          | Total size of `GeistGPT-Regular.woff2` in KB                                                           |
 | Precision           | Share of shown next-word suggestions that match the expected word                                      |
 | Coverage            | Share of evaluated word boundaries where a suggestion is shown                                         |
 | Median shaping time | Median HarfBuzz shaping time across 200 runs on a 256-character string (after 10 warm-up runs), in µs  |

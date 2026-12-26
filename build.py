@@ -21,19 +21,19 @@ def sizes(data):
     return {tag: entry.length for tag, entry in font.reader.tables.items()}
 
 
-def fit(base, rules, max_gsub_kib, max_font_kib, **options):
-    if max_gsub_kib < 0 or len(base) > max_font_kib * 1024:
+def fit(base, rules, max_gsub_kb, max_font_kb, **options):
+    if max_gsub_kb < 0 or len(base) > max_font_kb * 1000:
         raise ValueError(f'Invalid limits. The base font needs {len(base)} bytes.')
     if not 0 < options.get('opacity', 0.5) <= 1:
         raise ValueError('Opacity must be greater than zero and at most one')
     ordered = list(rules.items())
     best = base
     low, high = 0, len(ordered)
-    count = min(high, max(1, int(max_gsub_kib * 5)))
+    count = min(high, max(1, int(max_gsub_kb * 5)))
     expanding = True
     while low < high:
         data = compile_font(base, dict(ordered[:count]), **options)
-        if len(data) <= max_font_kib * 1024 and sizes(data).get('GSUB', 0) <= max_gsub_kib * 1024:
+        if len(data) <= max_font_kb * 1000 and sizes(data).get('GSUB', 0) <= max_gsub_kb * 1000:
             best, low = data, count
         else:
             high = count - 1
@@ -59,10 +59,10 @@ def main():
                   **config['budget'], **config['font'])
     OUTPUT.mkdir(exist_ok=True)
     (OUTPUT / f'{POSTSCRIPT_NAME}.ttf').write_bytes(data)
-    woff = web_font(data)
+    woff2 = web_font(data)
     for directory in (OUTPUT, PUBLIC):
         if directory.is_dir():
-            (directory / f'{POSTSCRIPT_NAME}.woff').write_bytes(woff)
+            (directory / f'{POSTSCRIPT_NAME}.woff2').write_bytes(woff2)
             for name in ('OFL.txt', 'NOTICE.txt'):
                 shutil.copyfile(ROOT / 'source' / name, directory / name)
 

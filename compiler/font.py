@@ -104,7 +104,7 @@ def web_font(data):
             font['hmtx'][glyph] = 0, font['hmtx'][outline][1]
             layers[glyph] = [(outline, 0)]
         font['COLR'] = buildCOLR(layers, version=0)
-    font.flavor = 'woff'
+    font.flavor = 'woff2'
     return serialise(font)
 
 
