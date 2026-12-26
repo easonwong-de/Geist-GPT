@@ -1,4 +1,5 @@
 import ClearButton from "./ClearButton";
+import Editor from "./Editor";
 import styles from "./page.module.css";
 
 const repository = "https://github.com/easonwong-de/Geist-GPT";
@@ -41,17 +42,7 @@ export default function Playground() {
         </nav>
       </header>
       <main className={styles.main}>
-        <form id="playground">
-          <textarea
-            aria-label="Type to try Geist GPT"
-            placeholder="Type here…"
-            spellCheck={false}
-            autoCorrect="off"
-            autoCapitalize="off"
-            autoComplete="off"
-            defaultValue="you are a"
-          />
-        </form>
+        <Editor />
       </main>
       <footer className={styles.footer}>
         <span>

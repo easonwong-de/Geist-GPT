@@ -5,11 +5,11 @@ opacity = 0.5
 files = []
 
 [completion]
-min_context_words = 2
+min_context_words = 0
 max_context_words = 5
 min_frequency = 4
-min_confidence = 0.65
+min_confidence = 0.0
 
 [budget]
-max_gsub_kb = 1050
-max_font_kb = 2100
+max_gsub_kb = 2400
+max_font_kb = 4000

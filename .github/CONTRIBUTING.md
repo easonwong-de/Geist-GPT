@@ -26,12 +26,12 @@ Edit [font/config.toml](font/config.toml) to choose training data, adjust how su
 | -------------- | ------------------- | ------------- | ------------------------------------------------------- |
 | `[source]`     | `files`             | `[]`          | Additional UTF-8 text files, one sentence per line      |
 | `[font]`       | `opacity`           | `0.5`         | Completion opacity                                      |
-| `[completion]` | `min_context_words` | `2`           | Minimum context length for mining (1–8 words)           |
-| `[completion]` | `max_context_words` | `5`           | Maximum context length for mining (1–8 words)           |
+| `[completion]` | `min_context_words` | `0`           | Use 0 to suggest words from the first letter            |
+| `[completion]` | `max_context_words` | `5`           | Maximum preceding words for mining (0–8)                |
 | `[completion]` | `min_frequency`     | `4`           | Minimum occurrences of a mined entry                    |
-| `[completion]` | `min_confidence`    | `0.65`        | Minimum share of times a mined word follows its context |
-| `[budget]`     | `max_gsub_kb`       | `1050`        | Maximum substitution table size in KB                   |
-| `[budget]`     | `max_font_kb`       | `2100`        | Maximum font size in KB                                 |
+| `[completion]` | `min_confidence`    | `0.0`         | Minimum share of matches for the winning completion     |
+| `[budget]`     | `max_gsub_kb`       | `2400`        | Maximum substitution table size in KB                   |
+| `[budget]`     | `max_font_kb`       | `4000`        | Maximum font size in KB                                 |
 
 Rebuild to apply changes.
 

@@ -11,6 +11,7 @@ export default function ClearButton() {
         const textarea = event.currentTarget.form?.querySelector("textarea");
         if (!textarea) return;
         textarea.value = "";
+        textarea.dispatchEvent(new Event("input", { bubbles: true }));
         textarea.focus();
       }}
     >

@@ -1,8 +1,8 @@
 from itertools import batched
-from string import ascii_lowercase
+from string import ascii_lowercase, ascii_uppercase
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
-from fontTools.otlLib.builder import buildCoverage, buildLookup
+from fontTools.otlLib.builder import buildCoverage, buildLookup, buildSingleSubstSubtable
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables import otTables as ot
 
@@ -42,17 +42,19 @@ def tokens(prefix):
     ]
 
 
+def lookup_record(index):
+    record = ot.SubstLookupRecord()
+    record.SequenceIndex = 0
+    record.LookupListIndex = index
+    return record
+
+
 def rule(backtrack, lookup=None, lookahead=()):
     item = ot.ChainSubClassRule()
     item.Backtrack = backtrack
     item.Input = []
     item.LookAhead = list(lookahead)
-    item.SubstLookupRecord = []
-    if lookup is not None:
-        record = ot.SubstLookupRecord()
-        record.SequenceIndex = 0
-        record.LookupListIndex = lookup
-        item.SubstLookupRecord.append(record)
+    item.SubstLookupRecord = [] if lookup is None else [lookup_record(lookup)]
     return item
 
 
@@ -86,7 +88,35 @@ def table(rows, classes, groups, codes, glyph_map, before_space):
     return sub
 
 
-def substitute(font, states):
+def preview_name(tail):
+    return "preview." + tail.replace(" ", "_")
+
+
+def capitalise_previews(lookups, mapping, groups, glyph_map):
+    action = len(lookups)
+    lookups.append(buildLookup([buildSingleSubstSubtable(mapping)], table="GSUB"))
+    capitals = buildCoverage(ascii_uppercase, glyph_map)
+    spaces = buildCoverage(groups[" "], glyph_map)
+    quotes = buildCoverage(groups["'"], glyph_map)
+    previews = buildCoverage(mapping, glyph_map)
+    tables = []
+    for backtrack in (
+        [capitals, capitals],
+        [capitals, spaces, capitals, capitals],
+        [quotes, capitals, capitals],
+        [capitals, quotes, capitals],
+    ):
+        sub = ot.ChainContextSubst()
+        sub.Format = 3
+        sub.BacktrackCoverage = backtrack
+        sub.InputCoverage = [previews]
+        sub.LookAheadCoverage = []
+        sub.SubstLookupRecord = [lookup_record(action)]
+        tables.append(sub)
+    lookups.append(buildLookup(tables, table="GSUB", extension=True))
+
+
+def substitute(font, states, capitals):
     font["glyf"]["linebreak"] = TTGlyphPen(None).glyph()
     font["hmtx"]["linebreak"] = 0, 0
     for subtable in font["cmap"].tables:
@@ -121,7 +151,7 @@ def substitute(font, states):
             by_tail[tail] = index
             mapping = lookups[index].SubTable[0].mapping
             for glyph in groups[last]:
-                mapping[glyph] = [glyph, "preview." + tail.replace(" ", "_")]
+                mapping[glyph] = [glyph, preview_name(tail)]
         index = by_tail[tail]
         rows[before_space].append((pattern, index))
     glyph_map = font.getReverseGlyphMap(rebuild=True)
@@ -135,3 +165,5 @@ def substitute(font, states):
     feature.LookupListIndex.append(len(lookups))
     lookups.append(lookups[restore])
     lookups[restore] = buildLookup(tables, table="GSUB", extension=True)
+    capitalise_previews(lookups, capitals, groups, glyph_map)
+    feature.LookupListIndex.append(len(lookups) - 1)

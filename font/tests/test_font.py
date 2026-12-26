@@ -71,7 +71,9 @@ def font(data):
         ("you are absolutely\u00a0", "right"),
         ("you are absolutely r ", ""),
         ("you are absolutely !", ""),
-        ("Indeed, YOU ARE ABSOLUTELY R", "ight"),
+        ("Indeed, YOU ARE ABSOLUTELY R", "IGHT"),
+        ("YOU ARE ABSOLUTELY ", "RIGHT"),
+        ("You are absolutely R", "ight"),
         ("you are absolutely rig", "ht"),
         ("you are absolutely right", ""),
         ("you are absolutely wrong", ""),
@@ -100,13 +102,16 @@ def test_completion(font, text, tail):
 
 @pytest.mark.parametrize("ending", ["\n", "\r", "\r\n", "\u2028", "\u2029"])
 def test_line_break_preserves_preview(font, ending):
-    for text in ("y", "you", "you ar"):
-        expected = shape(font, text).glyph_infos
-        actual = shape(font, text + ending).glyph_infos
-        assert [g.codepoint for g in actual[: -len(ending)]] == [
-            g.codepoint for g in expected
-        ]
+    for text in ("y", "you", "you ", "you ar"):
         assert preview(font, shape(font, text))
+        for last in ("", "you ar"):
+            buf = shape(font, text + ending + last)
+            expected = (
+                shape(font, text).glyph_infos + shape(font, ending + last).glyph_infos
+            )
+            assert [g.codepoint for g in buf.glyph_infos] == [
+                g.codepoint for g in expected
+            ]
 
 
 def test_evaluate_requires_next_word(font):
@@ -142,7 +147,11 @@ def test_subset_and_colour(data):
 
 
 def test_priority_and_shared_suffix(base):
-    rules = {"my first": "bright", "the other": "right", "another the other": "side"}
+    rules = {
+        "my first ": "bright",
+        "the other ": "right",
+        "another the other ": "side",
+    }
     font = hb.Font(hb.Face(compile_font(base, rules)))
     assert preview(font, shape(font, "another the other")) == " side"
     assert preview(font, shape(font, "my first b")) == "right"
@@ -151,10 +160,110 @@ def test_priority_and_shared_suffix(base):
 
 
 def test_completion_from_first_letter(base):
-    font = hb.Font(hb.Face(compile_font(base, {"a little": "more"})))
+    font = hb.Font(hb.Face(compile_font(base, {"a little ": "more"})))
     assert preview(font, shape(font, "a")) == " little more"
     assert preview(font, shape(font, "a little")) == " more"
     assert preview(font, shape(font, "a little ")) == "more"
+
+
+def test_word_prefixes(base):
+    sentences = ["Have"] * 4 + ["help"] * 3 + ["hello"] * 2 + ["hello!"]
+    rules = ranked(mine(sentences, 0, 0, 2, 0))
+    font = hb.Font(hb.Face(compile_font(base, rules)))
+    assert preview(font, shape(font, "h")) == "ave"
+    assert preview(font, shape(font, "H")) == "ave"
+    assert preview(font, shape(font, "say h")) == "ave"
+    assert preview(font, shape(font, "hell")) == "o"
+    assert preview(font, shape(font, "hello")) == ""
+    assert preview(font, shape(font, "h ")) == ""
+    assert preview(font, shape(font, "_h")) == ""
+    assert preview(font, shape(font, "ah")) == ""
+    assert verify(font, rules) == len(rules)
+
+
+def test_prefix_thresholds(base):
+    sentences = ["hot", "hat", "hat", "hit"]
+    rules = ranked(mine(sentences, 0, 0, 2, 0.6))
+    assert rules == {"ha": "t"}
+    font = hb.Font(hb.Face(compile_font(base, rules)))
+    assert preview(font, shape(font, "h")) == ""
+    assert preview(font, shape(font, "ha")) == "t"
+
+
+def test_word_and_phrase_frequency(base):
+    sentences = ["have fun"] * 3 + ["happy days"] * 2
+    rules = ranked(mine(sentences, 0, 1, 1, 0))
+    counts = completion_frequencies(sentences, rules)
+    assert counts["have"] == 3
+    assert counts["have fun"] == 3
+    sentences.extend(["Have dinner", "Have lunch"])
+    counts = completion_frequencies(sentences, rules)
+    font = hb.Font(hb.Face(compile_font(base, rules, frequencies=counts)))
+    assert preview(font, shape(font, "h")) == "ave"
+    assert preview(font, shape(font, "have")) == " fun"
+    assert preview(font, shape(font, "have ")) == "fun"
+
+
+def test_contextual_words_and_boundaries(base):
+    sentences = (
+        ["work at home"] * 8
+        + ["I would like"] * 5
+        + ["I work here"] * 2
+        + ["the first"] * 4
+        + ["the last"] * 3
+        + ["they have"] * 6
+    )
+    rules = ranked(mine(sentences, 0, 3, 2, 0))
+    counts = completion_frequencies(sentences, rules)
+    font = hb.Font(hb.Face(compile_font(base, rules, frequencies=counts)))
+    assert preview(font, shape(font, "wo")).startswith("rk")
+    assert preview(font, shape(font, "I wo")).startswith("uld")
+    assert preview(font, shape(font, "the")) == " first"
+    assert preview(font, shape(font, "the ")) == "first"
+    assert preview(font, shape(font, "they")) == " have"
+
+
+def test_context_can_complete_a_word_before_a_shared_next_word(base):
+    sentences = ["american food"] * 5 + ["I am looking"] * 3
+    rules = ranked(mine(sentences, 0, 2, 2, 0))
+    counts = completion_frequencies(sentences, rules)
+    font = hb.Font(hb.Face(compile_font(base, rules, frequencies=counts)))
+    assert preview(font, shape(font, "am")).startswith("erican")
+    assert preview(font, shape(font, "I am")) == " looking"
+    assert preview(font, shape(font, "I am ")) == "looking"
+
+
+def test_contractions_and_capitals(base):
+    sentences = ["don't", "Wouldn’t", "they're", "hello"] * 2
+    rules = ranked(mine(sentences, 0, 0, 2, 0))
+    font = hb.Font(hb.Face(compile_font(base, rules)))
+    for text, tail in [
+        ("H", "ello"),
+        ("Hel", "lo"),
+        ("HEL", "LO"),
+        ("don", "'t"),
+        ("Don'", "t"),
+        ("DON’", "T"),
+        ("wouldn", "'t"),
+        ("they'", "re"),
+        ("They’r", "e"),
+        ("THEY'R", "E"),
+    ]:
+        buf = shape(font, text)
+        assert preview(font, buf) == tail
+        assert preview(font, shape(font, text, False)) == ""
+        assert buf.glyph_positions[-1].x_advance == 0
+
+
+def test_nearest_prefix_fallback(base):
+    rules = {"quic": "k", "and ": "quick", "try ": "quickly", "and try ": "quick"}
+    states = expand(rules)
+    assert "and quic" not in states
+    assert states["and try quic"] == "k"
+    font = hb.Font(hb.Face(compile_font(base, rules)))
+    assert preview(font, shape(font, "and quic")) == "k"
+    assert preview(font, shape(font, "try quic")) == "kly"
+    assert preview(font, shape(font, "and try quic")) == "k"
 
 
 @pytest.mark.parametrize(("gsub", "ttf"), [(5, 256), (256, 36), (0, 256)])
@@ -176,7 +285,7 @@ def test_invalid_budget(base, rules):
 def test_mining():
     sentences = ["you are right", "you are right", "you are wrong", "you are."]
     candidates = mine(sentences, 2, 4, 2, 0.5)
-    assert ranked(candidates) == {"you are": "right"}
+    assert ranked(candidates) == {"you are ": "right"}
     assert mine(sentences, 2, 4, 2, 0.6) == []
 
 
@@ -185,11 +294,12 @@ def test_large_dictionary(base):
     from string import ascii_lowercase
 
     words = islice(product(ascii_lowercase, repeat=3), 1300)
-    rules = {"test " + "".join(chars): "right" for chars in words}
+    rules = {"test " + "".join(chars) + " ": "right" for chars in words}
     data = compile_font(base, rules)
     assert sizes(data)["GSUB"] > 65535
     font = hb.Font(hb.Face(data))
-    for context in list(rules)[::50]:
+    for prefix in list(rules)[::50]:
+        context = prefix.rstrip()
         assert preview(font, shape(font, context)) == " right"
         assert preview(font, shape(font, context + " r")) == "ight"
         assert preview(font, shape(font, context + " right.")) == ""
@@ -200,7 +310,7 @@ def test_reproducibility(base, data, rules):
 
 
 def test_release_version():
-    data = compile_font(base_font("1.2.13"), {"you are absolutely": "right"})
+    data = compile_font(base_font("1.2.13"), {"you are absolutely ": "right"})
     font = TTFont(BytesIO(data))
     assert font["head"].fontRevision == pytest.approx(1.0213, abs=1 / 65536)
     assert font["name"].getDebugName(3) == "1.2.13;GeistGPT-Regular"
@@ -224,7 +334,7 @@ def test_trailing_space_is_preserved(font):
 
 def test_single_word_context(base):
     rules = ranked(mine(["Thank you again", "Thank you kindly"], 1, 2, 2, 0.65))
-    assert rules == {"thank": "you"}
+    assert rules == {"thank ": "you"}
     font = hb.Font(hb.Face(compile_font(base, rules)))
     assert preview(font, shape(font, "Thank ")) == "you"
     assert preview(font, shape(font, "thank y")) == "ou"
@@ -245,7 +355,7 @@ def test_combined_corpus(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("winner", ["welcome", "absolutely right"])
 def test_observed_frequency_resolves_shared_prefixes(base, winner):
-    rules = {"you are absolutely": "right", "you are": "welcome"}
+    rules = {"you are absolutely ": "right", "you are ": "welcome"}
     corpus = [
         "You are welcome!",
         "You are absolutely right.",
@@ -255,15 +365,18 @@ def test_observed_frequency_resolves_shared_prefixes(base, winner):
     ]
     counts = completion_frequencies(corpus, rules)
     assert counts["you are " + winner] == 2
-    assert sum(counts.values()) == 3
+    assert counts["you are welcome"] + counts["you are absolutely right"] == 3
+    assert counts["you are"] == 5
     font = hb.Font(hb.Face(compile_font(base, rules, frequencies=counts)))
-    for i in range(1, len("you are ") + 1):
-        text = "you are "[:i]
-        assert preview(font, shape(font, text)) == ("you are " + winner)[i:]
+    continuation = "bsolutely" if winner == "welcome" else "bsolutely right"
     for text, expected in [
-        ("You ar", "e " + winner),
+        ("y", "ou"),
+        ("you", " are"),
+        ("you ", "are"),
+        ("You ar", "e"),
         ("Yes, you are", " " + winner),
-        ("you are a", "bsolutely right"),
+        ("you are ", winner),
+        ("you are a", continuation),
         ("you are w", "elcome"),
         ("you are absolutely ", "right"),
         ("you are welcome", ""),
@@ -273,7 +386,7 @@ def test_observed_frequency_resolves_shared_prefixes(base, winner):
 
 
 def test_equal_frequency_uses_rule_priority(base):
-    rules = {"you are absolutely": "right", "you are": "welcome"}
+    rules = {"you are absolutely ": "right", "you are ": "welcome"}
     font = hb.Font(hb.Face(compile_font(base, rules)))
     assert preview(font, shape(font, "you ar")) == "e absolutely right"
     assert preview(font, shape(font, "you are ")) == "absolutely right"
@@ -289,7 +402,7 @@ def test_empty_corpus(base):
 
 def test_only_observed_entries_survive():
     sentences = ["birds fly south", "birds fly south", "birds fly north"]
-    assert ranked(mine(sentences, 2, 2, 2, 0.65)) == {"birds fly": "south"}
+    assert ranked(mine(sentences, 2, 2, 2, 0.65)) == {"birds fly ": "south"}
     assert ranked(mine(sentences, 2, 2, 3, 0.65)) == {}
 
 
@@ -297,7 +410,7 @@ def test_phrase_priority(base):
     preferred = phrases()
     candidates = mine(["you are absolutely correct"] * 5, 3, 3, 4, 0.65)
     combined = ranked(candidates, preferred)
-    assert combined["you are absolutely"] == "right"
+    assert combined["you are absolutely "] == "right"
     assert list(combined)[: len(preferred)] == list(preferred)
     font = hb.Font(hb.Face(compile_font(base, combined)))
     assert preview(font, shape(font, "you are absolutely")) == " right"
@@ -305,8 +418,8 @@ def test_phrase_priority(base):
 
 def test_phrase_validation(tmp_path):
     path = tmp_path / "phrases.txt"
-    path.write_text("You’re welcome\n\n")
-    assert phrases(path) == {"you're": "welcome"}
+    path.write_text("You’re welcome\n\nI don’t\n")
+    assert phrases(path) == {"you're ": "welcome", "i ": "don't"}
     path.write_text("see you soon\nsee you tomorrow")
     with pytest.raises(ValueError, match="duplicate context"):
         phrases(path)

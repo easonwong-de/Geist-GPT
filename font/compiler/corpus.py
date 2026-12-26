@@ -5,7 +5,7 @@ from collections import Counter, defaultdict
 from hashlib import sha256
 from urllib.request import urlopen
 
-from compiler.font import ROOT
+from compiler.font import ROOT, fallback_tail
 
 URL = "https://downloads.tatoeba.org/exports/per_language/eng/eng_sentences_CC0.tsv.bz2"
 CACHE = ROOT / ".cache/eng.tsv.bz2"
@@ -26,12 +26,12 @@ def phrases(path=PHRASES):
         entry = " ".join(line.lower().replace("’", "'").split())
         if not entry:
             continue
-        if not re.fullmatch(rf"(?:{WORD} ){{1,8}}[a-z]{{1,16}}", entry):
+        context, _, word = entry.rpartition(" ")
+        if len(word) > 16 or not re.fullmatch(rf"(?:{WORD} ){{1,8}}{WORD}", entry):
             raise ValueError(f"{path}:{number}: invalid phrase {entry!r}")
-        context, word = entry.rsplit(" ", 1)
-        if context in rules:
+        if context + " " in rules:
             raise ValueError(f"{path}:{number}: duplicate context {context!r}")
-        rules[context] = word
+        rules[context + " "] = word
     return rules
 
 
@@ -95,40 +95,71 @@ def split(path, files=()):
     return train, test
 
 
+def word_prefixes(options):
+    """Include completed words in the vote after the first letter."""
+    prefixes = defaultdict(Counter)
+    for word, hits in options.items():
+        for i in range(1, len(word)):
+            prefixes[word[:i]][word[i:]] += hits
+    for prefix, tails in prefixes.items():
+        if len(prefix) > 1:
+            tails[""] = options[prefix]
+        yield prefix, tails
+
+
 def mine(
     sentences, min_context_words, max_context_words, min_frequency, min_confidence
 ):
-    if not 1 <= min_context_words <= max_context_words <= 8:
-        raise ValueError("Choose a context length between 1 and 8 words")
+    if not 0 <= min_context_words <= max_context_words <= 8:
+        raise ValueError("Choose a context length between 0 and 8 words")
     if min_frequency < 1 or not 0 <= min_confidence <= 1:
         raise ValueError("Invalid frequency or confidence")
     counts = defaultdict(Counter)
     for text in sentences:
-        for run in RUN.findall(text):
+        for run in RUN.findall(text.lower().replace("’", "'")):
             words = run.split()
             for end in range(min_context_words, len(words) + 1):
                 word = words[end] if end < len(words) else ""
-                if not re.fullmatch("[a-z]{1,16}", word):
+                if len(word) > 16:
                     word = ""
                 for size in range(min_context_words, min(end, max_context_words) + 1):
-                    context = " ".join(words[end - size : end]).lower()
+                    context = " ".join(words[end - size : end])
                     if len(context) <= 48:
-                        counts[context][word] += 1
+                        counts[context + " " if context else ""][word] += 1
     candidates = []
-    for context, options in counts.items():
+
+    def consider(context, options):
         word, hits = options.most_common(1)[0]
+        if not word and context.endswith(" ") and len(options) > 1:
+            word, hits = options.most_common(2)[1]
         confidence = hits / options.total()
         if word and hits >= min_frequency and confidence >= min_confidence:
             candidates.append((context, word, hits, confidence))
+
+    for context, options in counts.items():
+        if context:
+            consider(context, options)
+        if (
+            min_context_words == 0
+            and context.count(" ") <= 1
+            and options.total() >= min_frequency
+        ):
+            for prefix, tails in word_prefixes(options):
+                consider(context + prefix, tails)
     return candidates
 
 
 def completion_frequencies(sentences, rules):
-    entries = {context + " " + word for context, word in rules.items()}
+    entries = set()
+    for prefix, tail in rules.items():
+        entry = prefix + tail
+        entries.add(entry)
+        if prefix.endswith(" "):
+            entries.update(entry[:i] for i, char in enumerate(entry) if char == " ")
     lengths = sorted({entry.count(" ") + 1 for entry in entries})
     frequencies = Counter()
     for sentence in sentences:
-        for run in RUN.findall(sentence.lower()):
+        for run in RUN.findall(sentence.lower().replace("’", "'")):
             words = run.split()
             for size in lengths:
                 if size > len(words):
@@ -148,18 +179,15 @@ def ranked(candidates, preferred=None):
     for context, word, hits, confidence in candidates:
         if context in preferred:
             continue
-        words = context.split()
-        fallback = next(
-            (
-                predictions[suffix]
-                for i in range(1, len(words))
-                if (suffix := " ".join(words[i:])) in predictions
-            ),
-            None,
-        )
-        if fallback == word:
+        if (
+            context.endswith(" ")
+            and fallback_tail(context, predictions) == word
+            and not fallback_tail(context[:-1], predictions)
+        ):
             continue
-        cost = (len(context) * 4 + 56) * (len(word) + 1)
+        cost = len(context) * 4 + 56
+        if context.endswith(" "):
+            cost *= len(word) + 1
         score = hits * confidence * len(word) / cost
         scored.append((-score, context, word))
     return preferred | {c: w for _, c, w in sorted(scored)}

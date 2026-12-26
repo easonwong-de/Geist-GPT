@@ -120,8 +120,35 @@
 
 .main form,
 .main textarea {
+  position: relative;
   height: 100%;
   width: 100%;
+}
+
+.main form {
+  overflow: clip;
+}
+
+.preview,
+.main textarea {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  font:
+    400 clamp(22px, min(7.5vw, 14dvh), 96px)/1.2 "Geist GPT",
+    sans-serif;
+}
+
+.preview {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  user-select: none;
+  color: var(--paper);
+  font-feature-settings: "calt" 1;
+}
+
+.preview > div {
+  clip-path: inset(calc(100% - 1lh) 0 0);
 }
 
 .main textarea {
@@ -133,10 +160,7 @@
   background: transparent;
   color: inherit;
   caret-color: var(--accent);
-  font:
-    400 clamp(22px, min(7.5vw, 14dvh), 96px)/1.2 "Geist GPT",
-    sans-serif;
-  font-feature-settings: "calt" 1;
+  font-feature-settings: "calt" 0;
 }
 
 .main textarea::placeholder {

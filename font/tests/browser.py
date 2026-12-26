@@ -24,7 +24,23 @@ def check(page, engine, dark, font):
     box = page.locator("div")
     box.click()
     for keys, expected, show in [
-        ("you", "you", True),
+        ("I wo", "I wo", True),
+        ("Clear", "", False),
+        ("the", "the", True),
+        ("Clear", "", False),
+        ("DON", "DON", True),
+        ("'", "DON'", True),
+        ("Clear", "", False),
+        ("HEL", "HEL", True),
+        ("Clear", "", False),
+        ("h", "h", True),
+        ("ell", "hell", True),
+        ("Backspace", "hel", True),
+        ("Backspace", "he", True),
+        ("Backspace", "h", True),
+        ("Backspace", "", False),
+        ("y", "y", True),
+        ("ou", "you", True),
         (" ", "you ", True),
         ("a", "you a", True),
         ("r", "you ar", True),
@@ -38,14 +54,17 @@ def check(page, engine, dark, font):
         ("Backspace", context + " righ", True),
         ("x", context + " righx", False),
     ]:
-        if keys == "Backspace":
+        if keys == "Clear":
+            box.fill("")
+        elif keys == "Backspace":
             page.keyboard.press(keys)
         else:
             page.keyboard.type(keys)
         assert box.text_content().replace("\xa0", " ") == expected
         caret = "getSelection().getRangeAt(0).getBoundingClientRect().left"
         x = page.evaluate(caret)
-        assert x > 0
+        if expected:
+            assert x > 0
         actual = Image.open(BytesIO(page.screenshot())).convert("L")
         box.evaluate("el => el.style.fontFeatureSettings = '\"calt\" 0'")
         assert abs(page.evaluate(caret) - x) < 0.1

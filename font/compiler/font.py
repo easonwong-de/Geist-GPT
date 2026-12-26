@@ -9,11 +9,12 @@ from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.otTables import PaintFormat
 
-from compiler.substitution import substitute
+from compiler.substitution import preview_name, substitute
 
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY = "Geist GPT"
 POSTSCRIPT_NAME = "GeistGPT-Regular"
+PHRASE_CONFIDENCE = 0.65
 
 
 def serialise(font):
@@ -65,12 +66,14 @@ def base_font(version="0.0.0"):
 
 
 def add_previews(font, base, tails, opacity):
+    """Keep the two case variants in matching, contiguous glyph ranges."""
     face = hb.Font(hb.Face(base))
     glyf = font["glyf"]
     metrics = font["hmtx"].metrics
     layers = {}
-    for tail in sorted(tails):
-        name = "preview." + tail.replace(" ", "_")
+    capitals = {preview_name(tail): preview_name(tail.upper()) for tail in tails}
+    for tail in tails + [tail.upper() for tail in tails]:
+        name = preview_name(tail)
         buf = hb.Buffer()
         buf.add_str(tail)
         buf.guess_segment_properties()
@@ -96,10 +99,12 @@ def add_previews(font, base, tails, opacity):
             },
         }
         layers[name] = paint
+    for name in layers:
         glyf[name] = TTGlyphPen(None).glyph()
         metrics[name] = 0, 0
     font["COLR"] = buildCOLR(layers, version=1)
     font["CPAL"] = buildCPAL([[(0.5, 0.5, 0.5, 1)]])
+    return capitals
 
 
 def web_font(data):
@@ -118,17 +123,44 @@ def web_font(data):
     return serialise(font)
 
 
+def fallback_tail(prefix, predictions):
+    while " " in prefix:
+        prefix = prefix.partition(" ")[2]
+        if prefix in predictions:
+            return predictions[prefix]
+
+
 def expand(rules, frequencies=None):
+    """Choose the most frequent next word, extending reliable phrases."""
     frequencies = frequencies or {}
-    entries = [context + " " + word for context, word in rules.items()]
-    entries.sort(key=lambda text: frequencies.get(text, 0), reverse=True)
     states = {}
-    for text in entries:
-        for i in range(1, len(text)):
+    scores = {}
+    for context, word in rules.items():
+        text = context + word
+        hits = frequencies.get(text, 0)
+        positions = range(1, len(text)) if context.endswith(" ") else (len(context),)
+        for i in positions:
             prefix = text[:i]
             start = i - 1 if prefix.endswith(" ") else i
-            states.setdefault(prefix, text[start:])
-    return states
+            end = text.find(" ", i + 1)
+            first = hits if end == -1 else frequencies.get(text[:end], 0)
+            boundary = 0
+            if text[i] == " " and len(prefix.rpartition(" ")[2]) > 1:
+                boundary = frequencies.get(prefix, 0)
+            extend = end != -1 and hits >= PHRASE_CONFIDENCE * first
+            score = max(boundary, first), first, extend and hits > 0, hits
+            if prefix in scores and score <= scores[prefix]:
+                continue
+            scores[prefix] = score
+            if end != -1 and not extend:
+                states[prefix] = text[start:end]
+            else:
+                states[prefix] = text[start:]
+    return {
+        prefix: tail
+        for prefix, tail in states.items()
+        if fallback_tail(prefix, states) != tail
+    }
 
 
 def compile_font(base, rules, opacity=0.5, frequencies=None):
@@ -136,6 +168,6 @@ def compile_font(base, rules, opacity=0.5, frequencies=None):
     if not rules:
         return base
     states = expand(rules, frequencies)
-    add_previews(font, base, set(states.values()), opacity)
-    substitute(font, states)
+    capitals = add_previews(font, base, sorted(set(states.values())), opacity)
+    substitute(font, states, capitals)
     return serialise(font)
