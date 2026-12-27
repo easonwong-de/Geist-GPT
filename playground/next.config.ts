@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 import type { NextConfig } from "next";
@@ -19,6 +20,10 @@ const fontVersion = useLocalFont ? "local build" : `v${npmFontVersion}`;
 
 const config: NextConfig = {
 	output: "export",
+	allowedDevOrigins: Object.values(os.networkInterfaces())
+		.flatMap((entries) => entries ?? [])
+		.filter((info) => info.family === "IPv4" && !info.internal)
+		.map((info) => info.address),
 	agentRules: false,
 	experimental: { agentUpgrade: false },
 	env: { NEXT_PUBLIC_FONT_VERSION: fontVersion },

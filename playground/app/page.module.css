@@ -156,6 +156,7 @@
 }
 
 .editor :global(.cm-editor .cm-cursor-primary) {
+	display: block;
 	border-left: none;
 	width: 0.06em;
 	margin-left: -0.03em;
@@ -164,8 +165,14 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-	.editor:not([data-steady]) :global(.cm-cursor-primary) {
+	.editor:not([data-steady], [data-inactive]) :global(.cm-cursor-primary) {
 		animation: blink 1.4s ease-in-out infinite;
+	}
+}
+
+@media (pointer: coarse) {
+	.editor:not(:focus-within) :global(.cm-cursor-primary) {
+		animation: none;
 	}
 }
 
@@ -174,8 +181,9 @@
 	border-radius: 0.08em;
 }
 
-.editor :global(.cm-editor .cm-selectionHandle) {
-	background-color: var(--accent);
+.editor .selected:global(.cm-content),
+.editor .selected :global(.cm-line) {
+	caret-color: var(--accent) !important;
 }
 
 .editor :global(.cm-content)::selection,
