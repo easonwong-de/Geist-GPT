@@ -25,7 +25,7 @@ export default function Playground() {
 							className={`${styles.icon} ${styles.githubIcon}`}
 							aria-hidden="true"
 						/>
-						<span>GitHub</span>
+						<span className={styles.githubLabel}>GitHub</span>
 					</a>
 					<a
 						target="_blank"

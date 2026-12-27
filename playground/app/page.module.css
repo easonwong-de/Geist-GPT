@@ -78,20 +78,11 @@
 	border-radius: 6px;
 }
 
-.header a:hover {
-	color: var(--muted);
-}
-
 .header .download {
 	background: var(--ink);
 	color: var(--paper);
 	padding-inline: 16px;
 	border-radius: 8px;
-}
-
-.header .download:hover {
-	color: var(--paper);
-	background: light-dark(#383838, #ccc);
 }
 
 .icon {
@@ -128,6 +119,7 @@
 
 .editor {
 	--selection: color-mix(in srgb, var(--accent) 28%, transparent);
+	accent-color: var(--accent);
 	position: relative;
 	height: 100%;
 	width: 100%;
@@ -146,8 +138,8 @@
 
 .editor :global(.cm-scroller) {
 	overflow: auto;
-	padding: 0.08em 0.06em;
-	margin: -0.08em -0.06em;
+	padding: 12px 6px;
+	margin: -12px -6px;
 	font:
 		400 clamp(22px, min(7.5vw, 14dvh), 96px)/1.2 "Geist GPT",
 		sans-serif;
@@ -182,7 +174,13 @@
 	border-radius: 0.08em;
 }
 
-.editor :global(.cm-line)::selection {
+.editor :global(.cm-editor .cm-selectionHandle) {
+	background-color: var(--accent);
+}
+
+.editor :global(.cm-content)::selection,
+.editor :global(.cm-line)::selection,
+.editor :global(.cm-line *)::selection {
 	background-color: var(--selection);
 }
 
@@ -217,8 +215,23 @@
 	text-underline-offset: 3px;
 }
 
-.footer a:hover,
-.footer button:hover {
+@media (hover: hover) {
+	.header a:hover {
+		color: var(--muted);
+	}
+
+	.header .download:hover {
+		color: var(--paper);
+		background: light-dark(#383838, #ccc);
+	}
+
+	.footer a:hover,
+	.footer button:hover {
+		color: var(--ink);
+	}
+}
+
+.footer button:active {
 	color: var(--ink);
 }
 
@@ -241,7 +254,8 @@
 		width: 38px;
 	}
 
-	.header a span {
+	.githubLabel,
+	.downloadIcon {
 		display: none;
 	}
 

@@ -6,6 +6,7 @@ import {
 	historyKeymap,
 	isolateHistory,
 } from "@codemirror/commands";
+import { Compartment, EditorState } from "@codemirror/state";
 import {
 	drawSelection,
 	EditorView,
@@ -17,7 +18,7 @@ import { useEffect, useRef } from "react";
 import styles from "./page.module.css";
 
 const initialText = "You are a";
-const stepMs = 80;
+const stepMs = 100;
 const demoEvent = "input.type.demo";
 
 export default function Editor() {
@@ -27,11 +28,17 @@ export default function Editor() {
 		const form = formRef.current;
 		if (!form) return;
 
+		const listeners = new AbortController();
+		const { signal } = listeners;
+		const input = new Compartment();
+		let initialDemoPending = true;
 		let demoTimer: number | undefined;
 		let blinkTimer: number | undefined;
 
 		const stop = () => {
+			initialDemoPending = false;
 			window.clearInterval(demoTimer);
+			demoTimer = undefined;
 			window.clearTimeout(blinkTimer);
 			delete form.dataset.steady;
 		};
@@ -40,10 +47,12 @@ export default function Editor() {
 			parent: form,
 			extensions: [
 				EditorView.lineWrapping,
+				EditorView.scrollMargins.of(() => ({ top: 6, bottom: 6 })),
 				drawSelection({ cursorBlinkRate: 0, drawRangeCursor: false }),
 				history(),
 				keymap.of([...defaultKeymap, ...historyKeymap]),
 				placeholder("Type here…"),
+				input.of(EditorState.readOnly.of(false)),
 				EditorView.contentAttributes.of({
 					"aria-label": "Type to try Geist GPT",
 					spellcheck: "false",
@@ -70,7 +79,7 @@ export default function Editor() {
 					const demo = transactions.some((tr) =>
 						tr.isUserEvent(demoEvent),
 					);
-					if (demo) return;
+					if (demo || state.readOnly) return;
 
 					stop();
 					if (state.selection.main.empty) {
@@ -81,15 +90,30 @@ export default function Editor() {
 			],
 		});
 
+		const blockInput = (event: KeyboardEvent | InputEvent) => {
+			if (!view.state.readOnly) return;
+			if (
+				event instanceof KeyboardEvent &&
+				(event.metaKey || event.ctrlKey || event.key === "Tab")
+			) return;
+			event.preventDefault();
+			event.stopPropagation();
+		};
+
 		const replace = (
 			value: string,
 			boundary?: "before" | "after" | "full",
 		) => {
+			const playing = demoTimer !== undefined;
 			view.dispatch({
 				changes: { from: 0, to: view.state.doc.length, insert: value },
 				selection: { anchor: value.length },
 				userEvent: demoEvent,
 				annotations: boundary && isolateHistory.of(boundary),
+				effects:
+					playing !== view.state.readOnly
+						? input.reconfigure(EditorState.readOnly.of(playing))
+						: undefined,
 			});
 		};
 
@@ -101,17 +125,17 @@ export default function Editor() {
 			}
 
 			let index = 0;
-			replace("", "before");
 			form.dataset.steady = "true";
 			demoTimer = window.setInterval(() => {
 				index += 1;
 				const done = index === initialText.length;
+				if (done) stop();
 				replace(
 					initialText.slice(0, index),
 					done ? "after" : undefined,
 				);
-				if (done) stop();
 			}, stepMs);
+			replace("", "before");
 		};
 
 		const onReset = (event: Event) => {
@@ -138,20 +162,36 @@ export default function Editor() {
 			focusFrame = requestAnimationFrame(focusIfIdle);
 		};
 
-		form.addEventListener("reset", onReset);
-		form.addEventListener("submit", onClear);
-		document.addEventListener("focusout", scheduleFocus);
-		window.addEventListener("focus", scheduleFocus);
+		const playWhenReady = async () => {
+			await document.fonts.ready;
+			if (!initialDemoPending) return;
+			focusIfIdle();
+			play();
+		};
+
+		const capture = { signal, capture: true };
+		form.addEventListener("keydown", blockInput, capture);
+		form.addEventListener("beforeinput", blockInput, capture);
+		form.addEventListener("reset", onReset, { signal });
+		form.addEventListener("submit", onClear, { signal });
+		document.addEventListener("focusout", scheduleFocus, { signal });
+		window.addEventListener("focus", scheduleFocus, { signal });
+		window.addEventListener("pageshow", scheduleFocus, { signal });
+
 		focusIfIdle();
-		play();
+		if (document.readyState === "complete") {
+			void playWhenReady();
+		} else {
+			window.addEventListener("load", playWhenReady, {
+				once: true,
+				signal,
+			});
+		}
 
 		return () => {
 			stop();
+			listeners.abort();
 			cancelAnimationFrame(focusFrame);
-			form.removeEventListener("reset", onReset);
-			form.removeEventListener("submit", onClear);
-			document.removeEventListener("focusout", scheduleFocus);
-			window.removeEventListener("focus", scheduleFocus);
 			view.destroy();
 		};
 	}, []);
