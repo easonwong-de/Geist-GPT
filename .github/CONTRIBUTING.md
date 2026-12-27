@@ -18,7 +18,7 @@ Find both fonts (TTF and WOFF2), the licence and credits in `font/dist/`. On the
 
 ### Customise
 
-Add one phrase per line to [font/source/phrases.txt](font/source/phrases.txt). Use 1–8 words followed by the word you want the font to suggest.
+Add one word or phrase per line to [font/source/phrases.txt](font/source/phrases.txt). Use up to nine words. Custom entries take priority over learned suggestions for the same prefix.
 
 Edit [font/config.toml](font/config.toml) to choose training data, adjust how suggestions appear and set size limits.
 

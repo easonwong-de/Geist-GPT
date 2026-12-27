@@ -1,6 +1,8 @@
 import argparse
+from collections.abc import Sequence
 from statistics import median, quantiles
 from time import perf_counter_ns
+from typing import TypedDict
 
 import uharfbuzz as hb
 
@@ -9,7 +11,26 @@ from compiler.corpus import CACHE, RUN, split
 from compiler.font import POSTSCRIPT_NAME
 
 
-def shape(font, text, enabled=True):
+class Metrics(TypedDict):
+    visible_steps: int
+    unexpected_changes: int
+    positions: int
+    shown: int
+    correct: int
+    useful_letters: int
+    precision: float | None
+    coverage: float | None
+    correct_letters_per_1000: float | None
+    errors_per_1000: float | None
+
+
+class Timing(TypedDict):
+    median_us: float
+    p95_us: float
+
+
+def shape(font: hb.Font, text: str, enabled: bool = True) -> hb.Buffer:
+    """Shape text with optional contextual alternates."""
     buf = hb.Buffer()
     buf.add_str(text)
     buf.guess_segment_properties()
@@ -17,7 +38,8 @@ def shape(font, text, enabled=True):
     return buf
 
 
-def preview(font, buf):
+def preview(font: hb.Font, buf: hb.Buffer) -> str:
+    """Read the suggestion at the end of a shaped buffer."""
     if not len(buf):
         return ""
     infos = buf.glyph_infos
@@ -31,7 +53,10 @@ def preview(font, buf):
     return ""
 
 
-def evaluate(font, sentences, min_context_words=2):
+def evaluate(
+    font: hb.Font, sentences: Sequence[str], min_context_words: int = 2
+) -> Metrics:
+    """Measure next-word predictions across held-out sentences."""
     shown = correct = useful = positions = changes = visible = 0
     chars = sum(map(len, sentences))
     for text in sentences:
@@ -64,7 +89,7 @@ def evaluate(font, sentences, min_context_words=2):
                 if next_word == words[i + 1].lower():
                     correct += 1
                     useful += len(next_word)
-    return dict(
+    return Metrics(
         visible_steps=visible,
         unexpected_changes=changes,
         positions=positions,
@@ -78,7 +103,8 @@ def evaluate(font, sentences, min_context_words=2):
     )
 
 
-def timing(font):
+def timing(font: hb.Font) -> dict[int, Timing]:
+    """Measure shaping time in microseconds for each text length."""
     results = {}
     for length in (32, 256, 2048):
         text = ("We discussed the details yesterday. " * length)[
@@ -91,17 +117,19 @@ def timing(font):
             start = perf_counter_ns()
             shape(font, text)
             times.append((perf_counter_ns() - start) / 1000)
-        results[length] = dict(
+        results[length] = Timing(
             median_us=median(times), p95_us=quantiles(times, n=20)[18]
         )
     return results
 
 
-def percentage(value):
+def percentage(value: float | None) -> str:
+    """Format a ratio or mark it as unavailable."""
     return "—" if value is None else f"{value:.1%}"
 
 
-def main():
+def main() -> None:
+    """Print the benchmark table for the built fonts."""
     path = OUTPUT / f"{POSTSCRIPT_NAME}.ttf"
     woff2_path = OUTPUT / f"{POSTSCRIPT_NAME}.woff2"
     parser = argparse.ArgumentParser(

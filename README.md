@@ -61,7 +61,7 @@ To build or customise the font yourself, see [CONTRIBUTING.md](.github/CONTRIBUT
 
 ## How it works
 
-OpenType substitution rules (GSUB) match what you type to a completion stored in the font. If several entries match, the most frequent one in the training data wins. The desktop font displays suggestions at half opacity. The web font displays them in grey. Only what you type becomes part of the document.
+Geist GPT learns common word and phrase completions from English sentences and conversations. The compiler stores them as OpenType glyph substitution (`GSUB`) rules that display suggestions as you type without changing your text.
 
 ## Credits
 
@@ -74,3 +74,4 @@ Geist GPT is an independent project and is not affiliated with Vercel or OpenAI.
 - Compiler, build scripts, tests and playground code — [MIT](LICENSE)
 - Geist Regular and Geist GPT fonts — [SIL Open Font License 1.1](font/source/OFL.txt)
 - Taskmaster-1 data — [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) · [Data credits](font/source/NOTICE.txt)
+- [wordfreq](https://github.com/rspeer/wordfreq) English frequency data by Robyn Speer — [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

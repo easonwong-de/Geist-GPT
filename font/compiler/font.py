@@ -1,6 +1,8 @@
 import re
+from collections.abc import Collection, Mapping
 from io import BytesIO
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import uharfbuzz as hb
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
@@ -11,19 +13,25 @@ from fontTools.ttLib.tables.otTables import PaintFormat
 
 from compiler.substitution import preview_name, substitute
 
+if TYPE_CHECKING:
+    from fontTools.colorLib.builder import _ColorGlyphsDict
+
 ROOT = Path(__file__).resolve().parents[1]
 FAMILY = "Geist GPT"
 POSTSCRIPT_NAME = "GeistGPT-Regular"
-PHRASE_CONFIDENCE = 0.65
+PHRASE_CONFIDENCE = 0.15
+WORD_CONFIDENCE = 0.65
 
 
-def serialise(font):
+def serialise(font: TTFont) -> bytes:
+    """Encode the font in its selected format."""
     buf = BytesIO()
     font.save(buf)
     return buf.getvalue()
 
 
-def font_revision(version):
+def font_revision(version: str) -> str:
+    """Convert a release version to an OpenType revision."""
     if not re.fullmatch(r"(0|[1-9][0-9]{0,4})(?:\.(0|[1-9][0-9]?)){2}", version):
         raise ValueError("Expected MAJOR.MINOR.PATCH with minor and patch in 0–99")
     major, minor, patch = map(int, version.split("."))
@@ -32,7 +40,8 @@ def font_revision(version):
     return f"{major}.{minor:02d}{patch:02d}"
 
 
-def base_font(version="0.0.0"):
+def base_font(version: str = "0.0.0") -> bytes:
+    """Subset Geist Regular and set the release metadata."""
     revision = font_revision(version)
     font = TTFont(ROOT / "source/Geist-Regular.ttf", recalcTimestamp=False)
     options = Options()
@@ -65,12 +74,14 @@ def base_font(version="0.0.0"):
     return serialise(font)
 
 
-def add_previews(font, base, tails, opacity):
+def add_previews(
+    font: TTFont, base: bytes, tails: list[str], opacity: float
+) -> dict[str, str]:
     """Keep the two case variants in matching, contiguous glyph ranges."""
     face = hb.Font(hb.Face(base))
     glyf = font["glyf"]
     metrics = font["hmtx"].metrics
-    layers = {}
+    layers: _ColorGlyphsDict = {}
     capitals = {preview_name(tail): preview_name(tail.upper()) for tail in tails}
     for tail in tails + [tail.upper() for tail in tails]:
         name = preview_name(tail)
@@ -78,7 +89,7 @@ def add_previews(font, base, tails, opacity):
         buf.add_str(tail)
         buf.guess_segment_properties()
         hb.shape(face, buf)
-        pen = TTGlyphPen(glyf)
+        pen = TTGlyphPen(glyf.glyphs)
         x = 0
         for info, pos in zip(buf.glyph_infos, buf.glyph_positions):
             glyph = font.getGlyphName(info.codepoint)
@@ -107,11 +118,11 @@ def add_previews(font, base, tails, opacity):
     return capitals
 
 
-def web_font(data):
+def web_font(data: bytes) -> bytes:
     """Use COLR v0 for WebKit and retain preview bounds for Firefox."""
     font = TTFont(BytesIO(data), recalcTimestamp=False)
     if "COLR" in font:
-        layers = {}
+        layers: _ColorGlyphsDict = {}
         for record in font["COLR"].table.BaseGlyphList.BaseGlyphPaintRecord:
             glyph = record.BaseGlyph
             outline = record.Paint.Glyph
@@ -123,32 +134,44 @@ def web_font(data):
     return serialise(font)
 
 
-def fallback_tail(prefix, predictions):
+def fallback_tail(prefix: str, predictions: Mapping[str, str]) -> str | None:
+    """Find the nearest prediction after dropping leading words."""
     while " " in prefix:
         prefix = prefix.partition(" ")[2]
         if prefix in predictions:
             return predictions[prefix]
+    return None
 
 
-def expand(rules, frequencies=None):
-    """Choose the most frequent next word, extending reliable phrases."""
+def expand(
+    rules: Mapping[str, str],
+    frequencies: Mapping[str, int] | None = None,
+    weights: Mapping[str, float] | None = None,
+    preferred: Collection[str] = (),
+) -> dict[str, str]:
+    """Prioritise custom entries, then choose the best-supported completion."""
     frequencies = frequencies or {}
     states = {}
-    scores = {}
+    scores: dict[str, tuple[bool, float, float, bool, int]] = {}
     for context, word in rules.items():
         text = context + word
+        custom = context in preferred
         hits = frequencies.get(text, 0)
-        positions = range(1, len(text)) if context.endswith(" ") else (len(context),)
+        full_entry = not word or context.endswith(" ")
+        positions = range(1, len(text)) if full_entry else (len(context),)
         for i in positions:
             prefix = text[:i]
             start = i - 1 if prefix.endswith(" ") else i
             end = text.find(" ", i + 1)
             first = hits if end == -1 else frequencies.get(text[:end], 0)
-            boundary = 0
-            if text[i] == " " and len(prefix.rpartition(" ")[2]) > 1:
-                boundary = frequencies.get(prefix, 0)
-            extend = end != -1 and hits >= PHRASE_CONFIDENCE * first
-            score = max(boundary, first), first, extend and hits > 0, hits
+            boundary = frequencies.get(prefix, 0) if text[i] == " " else 0
+            phrase = (text[start] == " " or " " in prefix) and hits >= 4
+            threshold = PHRASE_CONFIDENCE if phrase else WORD_CONFIDENCE
+            extend = end != -1 and hits >= threshold * first
+            support: float = first + hits if extend and phrase else first
+            if weights and " " not in prefix and text[i] != " ":
+                support *= weights.get(text.partition(" ")[0], 1)
+            score = custom, max(boundary, support), support, extend and hits > 0, hits
             if prefix in scores and score <= scores[prefix]:
                 continue
             scores[prefix] = score
@@ -163,11 +186,19 @@ def expand(rules, frequencies=None):
     }
 
 
-def compile_font(base, rules, opacity=0.5, frequencies=None):
-    font = TTFont(BytesIO(base), recalcTimestamp=False)
-    if not rules:
+def compile_font(
+    base: bytes,
+    rules: Mapping[str, str],
+    opacity: float = 0.5,
+    frequencies: Mapping[str, int] | None = None,
+    weights: Mapping[str, float] | None = None,
+    preferred: Collection[str] = (),
+) -> bytes:
+    """Compile the selected rules into preview glyphs and substitutions."""
+    states = expand(rules, frequencies, weights, preferred)
+    if not states:
         return base
-    states = expand(rules, frequencies)
+    font = TTFont(BytesIO(base), recalcTimestamp=False)
     capitals = add_previews(font, base, sorted(set(states.values())), opacity)
     substitute(font, states, capitals)
     return serialise(font)

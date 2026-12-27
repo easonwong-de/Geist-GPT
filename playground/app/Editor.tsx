@@ -99,7 +99,8 @@ export default function Editor() {
 				input.of(EditorState.readOnly.of(false)),
 				EditorView.domEventObservers({
 					blur(event, view) {
-						if (!coarsePointer.matches && !event.relatedTarget) return;
+						if (!coarsePointer.matches && !event.relatedTarget)
+							return;
 						const { main } = view.state.selection;
 						if (coarsePointer.matches && !main.empty) {
 							view.dispatch({ selection: { anchor: main.head } });
@@ -117,13 +118,17 @@ export default function Editor() {
 					if (!update.docChanged && !update.selectionSet) return;
 					const { state, transactions } = update;
 					if (state.readOnly) return;
-					if (transactions.some((tr) => tr.isUserEvent(demoEvent))) return;
+					if (transactions.some((tr) => tr.isUserEvent(demoEvent)))
+						return;
 
 					initialDemoPending = false;
 					resumeBlink();
 					if (state.selection.main.empty) {
 						form.dataset.steady = "true";
-						blinkTimer = window.setTimeout(resumeBlink, blinkDelayMs);
+						blinkTimer = window.setTimeout(
+							resumeBlink,
+							blinkDelayMs,
+						);
 					}
 				}),
 			],

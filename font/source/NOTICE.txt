@@ -8,3 +8,11 @@ Arvind Neelakantan, Amit Dubey, Kyu-Young Kim and Andy Cedilnik, Google LLC.
 https://github.com/google-research-datasets/Taskmaster/tree/d92cb6af3005f1dc09c39e75e7daf4a04905e00b/TM-1-2019
 Creative Commons Attribution 4.0 International
 https://creativecommons.org/licenses/by/4.0/
+
+Geist GPT uses English word frequencies from wordfreq 3.1.1 by Robyn Speer
+to rank completions during the build.
+https://github.com/rspeer/wordfreq
+English frequency data and source credits
+https://github.com/rspeer/wordfreq/blob/master/NOTICE.md
+Creative Commons Attribution-ShareAlike 4.0 International
+https://creativecommons.org/licenses/by-sa/4.0/

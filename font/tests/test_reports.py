@@ -1,14 +1,21 @@
 import sys
+from pathlib import Path
 
 import pytest
 from fontTools.ttLib import TTFont
 
 import benchmark
 import build
+from compiler.font import ROOT
 
 
-def test_terminal_reports(tmp_path, monkeypatch, capsys):
-    def split(path, *, files):
+def test_terminal_reports(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Check release files and the benchmark report."""
+
+    def split(path: Path, *, files: list[str]) -> tuple[list[str], list[str]]:
+        """Supply a fixed evaluation sample without downloading data."""
         return [], ["You are absolutely right."]
 
     for module in (build, benchmark):
@@ -20,14 +27,17 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
 
     path = tmp_path / "GeistGPT-Regular.ttf"
     woff2 = path.with_suffix(".woff2")
-    licence = (build.ROOT / "source/OFL.txt").read_text()
+    licence = (ROOT / "source/OFL.txt").read_text()
     assert (tmp_path / "OFL.txt").read_text() == licence
     with TTFont(path) as desktop, TTFont(woff2) as web:
-        with TTFont(build.ROOT / "source/Geist-Regular.ttf") as original:
+        with TTFont(ROOT / "source/Geist-Regular.ttf") as original:
             for font in (desktop, web):
                 names = font["name"]
-                assert original["name"].getDebugName(0) in names.getDebugName(0)
-                assert licence.startswith(names.getDebugName(0))
+                source_notice = original["name"].getDebugName(0)
+                notice = names.getDebugName(0)
+                assert source_notice and notice
+                assert source_notice in notice
+                assert licence.startswith(notice)
                 for key in (13, 14):
                     assert names.getDebugName(key) == original["name"].getDebugName(key)
         assert web.flavor == "woff2"
@@ -62,7 +72,10 @@ def test_terminal_reports(tmp_path, monkeypatch, capsys):
     assert path.read_bytes() == data
 
 
-def test_missing_font(tmp_path, monkeypatch, capsys):
+def test_missing_font(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Report a missing font before running the benchmark."""
     monkeypatch.setattr(benchmark, "OUTPUT", tmp_path)
     monkeypatch.setattr(sys, "argv", ["benchmark.py"])
     with pytest.raises(SystemExit) as error:
