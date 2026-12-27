@@ -37,11 +37,11 @@ def base_font(version="0.0.0"):
     font = TTFont(ROOT / "source/Geist-Regular.ttf", recalcTimestamp=False)
     options = Options()
     options.drop_tables.append("meta")
-    options.layout_features = ["kern"]
+    options.layout_features = ["kern", "mark", "mkmk"]
     options.name_IDs = [0, 8, 9, 12, 13, 14]
     options.glyph_names = True
     subset = Subsetter(options=options)
-    subset.populate(unicodes=range(32, 127), text="\u00a0‘’“”–—…")
+    subset.populate(unicodes=font.getBestCmap())
     subset.subset(font)
     if "GSUB" in font:
         del font["GSUB"]

@@ -8,6 +8,7 @@ import {
 } from "@codemirror/commands";
 import { Compartment, EditorState } from "@codemirror/state";
 import {
+	Decoration,
 	drawSelection,
 	EditorView,
 	keymap,
@@ -22,7 +23,28 @@ const stepMs = 100;
 const blinkDelayMs = 700;
 const demoEvent = "input.type.demo";
 
+const suppressPreview = Decoration.mark({
+	attributes: { style: 'font-feature-settings: "calt" 0' },
+});
+
 const editorExtensions = [
+	EditorView.decorations.compute(["doc"], ({ doc }) => {
+		const ranges = [];
+		let from = 0;
+		for (const line of doc.iterLines()) {
+			const prefix = line.match(/^.*[^\x20-\x7e\u00a0‘’“”–—…]/u)?.[0];
+			if (prefix) {
+				let end = prefix.length;
+				if (/[\p{L}\p{M}\p{N}]$/u.test(prefix)) {
+					const rest = line.slice(end).match(/^[a-z0-9'’_]+/i);
+					end += rest?.[0].length ?? 0;
+				}
+				ranges.push(suppressPreview.range(from, from + end));
+			}
+			from += line.length + 1;
+		}
+		return Decoration.set(ranges);
+	}),
 	EditorView.lineWrapping,
 	EditorView.scrollMargins.of(() => ({ top: 6, bottom: 6 })),
 	drawSelection({

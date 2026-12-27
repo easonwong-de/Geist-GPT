@@ -100,6 +100,15 @@ def test_completion(font, text, tail):
     assert len(buf.glyph_infos) == len(text) + int(bool(tail))
 
 
+def test_unicode_word_boundaries(base):
+    font = hb.Font(hb.Face(compile_font(base, {"h": "ave"})))
+    assert font.get_nominal_glyph(ord("ö"))
+    for prefix in ("ö", "o\u0308", "我", "Ж", "ñ"):
+        assert preview(font, shape(font, prefix + "h")) == ""
+        assert preview(font, shape(font, prefix + " h")) == "ave"
+    assert preview(font, shape(font, "—h")) == "ave"
+
+
 @pytest.mark.parametrize("ending", ["\n", "\r", "\r\n", "\u2028", "\u2029"])
 def test_line_break_preserves_preview(font, ending):
     for text in ("y", "you", "you ", "you ar"):
@@ -266,10 +275,11 @@ def test_nearest_prefix_fallback(base):
     assert preview(font, shape(font, "and try quic")) == "k"
 
 
-@pytest.mark.parametrize(("gsub", "ttf"), [(5, 256), (256, 36), (0, 256)])
+@pytest.mark.parametrize(("gsub", "ttf"), [(5, 256), (256, 8), (0, 256)])
 def test_budget(base, gsub, ttf):
     sentences = [f"test {letter} example{letter}" for letter in "abcdefghijklmnopqrst"]
     rules = ranked(mine(sentences, 2, 2, 1, 1))
+    ttf += len(base) // 1000
     data, selected = fit(base, rules, gsub, ttf)
     assert sizes(data).get("GSUB", 0) <= gsub * 1024
     assert len(data) <= ttf * 1024

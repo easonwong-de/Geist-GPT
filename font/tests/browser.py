@@ -24,6 +24,9 @@ def check(page, engine, dark, font):
     box = page.locator("div")
     box.click()
     for keys, expected, show in [
+        ("öh", "öh", False),
+        (" h", "öh h", True),
+        ("Clear", "", False),
         ("I wo", "I wo", True),
         ("Clear", "", False),
         ("the", "the", True),

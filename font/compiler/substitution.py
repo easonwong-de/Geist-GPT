@@ -1,5 +1,6 @@
 from itertools import batched
 from string import ascii_lowercase, ascii_uppercase
+from unicodedata import category
 
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.otlLib.builder import (
@@ -13,6 +14,10 @@ from fontTools.ttLib.tables import otTables as ot
 
 def mark_initials(font, groups):
     letters = [g for c in ascii_lowercase for g in groups[c]]
+    word = sorted({
+        glyph for code, glyph in font.getBestCmap().items()
+        if category(chr(code))[0] in "LMN" or chr(code) in "'’_"
+    })
     marked = ["initial." + g for g in letters]
     for name in marked:
         font["glyf"][name] = TTGlyphPen(None).glyph()
@@ -24,8 +29,7 @@ def mark_initials(font, groups):
         languagesystem latn dflt;
         @letter = [{" ".join(letters)}];
         @initial = [{" ".join(marked)}];
-        @word = [@letter @initial quotesingle quoteright underscore
-                 zero one two three four five six seven eight nine];
+        @word = [@initial .notdef {" ".join(word)}];
         feature calt {{
             lookup MarkInitial {{
                 ignore sub @word @letter';
